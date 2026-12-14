@@ -3,7 +3,8 @@
 Stand-in task environment for the ECE750 worker/platform game. See
 `ECE750_warehouse_learning_handoff.md` for the economic framing.
 
-Everything below is implemented except the training stage.
+Three scripts do the work: one makes scenarios, one runs workers on them, one
+reports on what they did. Training is a stub.
 
 ## Setup
 
@@ -12,73 +13,148 @@ Everything below is implemented except the training stage.
 
 ## Pipeline
 
-    .venv/bin/python scripts/01_generate_instances.py --config configs/small.yaml
-    .venv/bin/python scripts/02_run_workers.py        --config configs/small.yaml
-    .venv/bin/python scripts/04_evaluate.py           --config configs/small.yaml --exact
-    .venv/bin/python scripts/visualize.py --run runs/small__worker_b1600.json --open
+    .venv/bin/python scripts/generate_scenarios.py --n 500 --width 6 --height 6 \
+        --num-shelves 4 --num-boxes 3
+    .venv/bin/python scripts/run_workers.py scenarios --budget 30 100 400 1600 \
+        --partition
+    .venv/bin/python scripts/evaluate.py
+    .venv/bin/python scripts/visualize.py --run runs --open
 
-`03_train.py` is a stub. Step 4's `--exact` enumerates the state space for
-true h*, so use it on the small tier only.
+## Scenarios
+
+A scenario is one starting state of the game and nothing else, one per file:
+
+    {
+      "width": 6,
+      "height": 6,
+      "worker": [1, 3],
+      "boxes": [[5, 5], [4, 5], [3, 3]],
+      "targets": [[5, 4], [4, 1], [2, 2]],
+      "shelves": [[0, 2], [2, 4], [4, 0], [4, 2]]
+    }
+
+Positions are `[row, col]`; box *i* belongs on target *i*. Free cells,
+adjacency and flat indices are derived on load, never stored. `--out-dir`
+defaults to `scenarios/`, and re-running the generator replaces the numbered
+set already there. Shelf placements that cut the floor into pieces are
+rejected and resampled, so every scenario is solvable.
+
+## Runs
+
+A run is one worker's attempt at one job, one per file, failures included:
+
+    {
+      "scenario": "scenario_000",
+      "setup": { ...the scenario, verbatim... },
+      "worker": {"name": "worker_b400", "budget": 400, "noise": 0.0,
+                 "weight": 2.0, "seed": 0},
+      "solved": true,
+      "cost": 25,
+      "actions": [1, 1, 4, 0, 2, 5, ...],
+      "expansions": 400,
+      "h_evals": 903,
+      "n_incumbents": 2,
+      "exhausted": false
+    }
+
+`run_workers.py` takes a scenario folder or a single scenario file and one or
+more budgets. `--budget` is the worker's aptitude, the expansions it may spend
+on each job. `--noise` is the probability of expanding a node the heuristic
+did not nominate, which is what makes two workers of the same aptitude differ;
+at 0 the search is deterministic. By default every worker attempts every
+scenario; `--partition` deals each scenario to exactly one worker instead, so
+a job has one solver and no counterfactual, as in the game.
+
+Files land in `runs/run_<scenario>.json` when a job has exactly one solver (a
+single budget, or `--partition`), and in `runs/<worker>/run_<scenario>.json`
+otherwise, since the same job then has one record per worker.
+
+The states along the path are not stored: replaying the actions rebuilds them
+in ~100us, and `Run.states()` raises if an action is illegal or a solved run
+fails to end on the goal in `cost` steps, so a stale or hand-edited record
+fails loudly. Actions are `Action` values: 0-3 move, 4 picks up, 5 drops.
+
+A failed job keeps `solved: false`, no path, and a real `expansions` count:
+the worker took the job, spent the effort and delivered nothing, which is an
+observable event and not an absence of one.
+
+## Evaluate
+
+`evaluate.py` reads the job records and reports on them. Everything it prints
+comes from the records, plus one thing they do not contain: the optimal cost
+of each job, which it computes with an unbounded A\* on the admissible
+heuristic (about 500 expansions per job on the 6x6 tier). That is what makes
+quality measurable rather than merely comparable. `--no-optimal` falls back to
+the admissible lower bound on grids too big to solve exactly.
+
+    workers            jobs taken and finished, mean cost, how far above
+                       optimal, share solved perfectly, expansions per
+                       finished job, and expansions burnt on jobs that
+                       produced nothing
+    price of output    total expansions divided by jobs finished
+    returns to budget  what each step up in aptitude bought, in coverage
+                       and in solution quality
+    job difficulty     finish rate by optimal cost, and the gap between the
+                       difficulty of jobs that got finished and jobs that
+                       did not
+    agreement          on jobs several workers attempted, how often they
+                       produced the same path; this is what hiring several
+                       workers buys over hiring one repeatedly, and it is
+                       unmeasurable under --partition
+    hardest jobs       the ones nobody finished, and the effort burnt on them
+
+The difficulty section is the one to read before comparing workers. A weak
+worker's mean cost is an average over the easy jobs it managed to finish, so
+it can look like the *better* worker; measuring against each job's optimum is
+what removes that.
 
 ## Mechanics
 
 Carry semantics, unit costs. The agent holds at most one box, may walk over
 boxes on the floor, and only shelves block movement. Two boxes may not share a
-cell. There are no deadlocks, so every instance on a connected layout is
-solvable. Layout, shelves and targets are fixed; only starting positions vary.
+cell. There are no deadlocks, so every scenario on a connected layout is
+solvable.
 
 Workers and the AI run the same anytime weighted A*. A worker's aptitude is
 its expansion budget; the AI differs only in using a learned heuristic.
 
+Every scenario has its own shelves and targets, so a `State` -- agent cell,
+box cells, carried box -- means nothing without the scenario it belongs to.
+Whatever the learned heuristic ends up encoding, it has to take the layout as
+input, not just the state.
+
 ## Layout
 
-    src/warehouse/env          grid, state type, actions, instance generation
+    src/warehouse/env          grid, state type, actions, scenario generation
     src/warehouse/search       AWA*, exact-h* backward sweep
     src/warehouse/heuristics   zero, Manhattan, learned (stub)
-    src/warehouse/agents       workers and the AI (one class, two configs)
-    src/warehouse/data         scenarios, traces, encoding, pooling and SAI
+    src/warehouse/agents       the worker
+    src/warehouse/data         scenario and run files
     src/warehouse/learning     network and training loop (stubs)
-    src/warehouse/evaluation   metrics
     src/warehouse/game         economic layer, later
 
-    scenarios/   generated job sets
-    runs/        recorded traces, and the visualizer's HTML output
+    scenarios/   generated scenarios, one per file
+    runs/        one record per job, and the visualizer's HTML output
 
-## Aptitude has three dials, and they do different jobs
+## What the dials actually do
 
-Set in `configs/*.yaml`. Measured on the 6x6 two-box tier against exact h*.
+Measured on a 6x6 tier against exact h*, before the per-scenario layouts
+landed; re-measure before quoting.
 
-`worker_budgets` controls **whether a job gets finished**. From budget 30 to
-1600, coverage runs 5% to 100%. It barely touches anything else.
+Budget controls **whether a job gets finished**: from 30 to 1600, coverage
+runs 5% to 100%. It barely touches anything else.
 
-`worker_noise` is the probability of expanding a node the heuristic did not
-nominate, which controls **how far workers of the same aptitude differ**. With
-it off the search is deterministic and six workers at the same budget hand
-over one trace between them. At 0.6 they produce 2.93 distinct traces per
-instance and reach 5.0% of the state space instead of 3.8%, paying for it
-with coverage, 98% down to 96%.
+Noise controls **how far workers of the same aptitude differ**. With it off,
+six workers at one budget hand over one path between them.
 
-Neither dial makes a worker finish *badly*. Cost over optimum stays at 1.00
+Neither makes a worker finish *badly*. Cost over optimum stays near 1.00
 across every budget and noise tried, because the anytime loop repairs wasted
-expansions and Manhattan is strong here, mean error 4.4 with rank correlation
-0.93. Raising the AWA* weight does not help either: at w=15 the first solution
-is still only 6% above optimal.
-
-The lever for solution quality is **instance difficulty**. Manhattan ignores
-travel between drop-offs, so it loosens as boxes multiply: distinct solutions
-per instance go from 1.32 at two boxes to 2.72 at five, and the first solution
-found from 3% to 9% above the final one. The small tier now ships with three
-boxes for this reason.
+expansions and Manhattan is strong at this size. The lever for solution
+quality is instance difficulty: Manhattan ignores travel between drop-offs,
+so it loosens as boxes multiply.
 
 So the trade-off the handoff note hypothesises, skilled workers giving
 accurate labels and unskilled ones giving noisy but plentiful data, does not
 appear on its own. Unskilled workers give *less* data of the *same* quality.
 What noise buys instead is decorrelation: hiring six different workers beats
 hiring one worker six times, which is a mechanism the economic layer can use.
-
-## Where the samples actually are
-
-Pooled traces reach about 10% of the 33,792-state space, but that is 100% of
-the states within three steps of the goal and under 4% of those beyond thirty.
-Expect the learned heuristic to be uninformative in exactly the regions a
-search spends its time in. `04_evaluate.py --exact` prints the histogram.

@@ -3,7 +3,8 @@ import random
 
 import pytest
 
-from warehouse.agents.agent import Agent, make_workers, trace_diversity
+from warehouse.agents.agent import Agent
+from warehouse.data.scenario import Scenario
 from warehouse.env.actions import apply
 from warehouse.env.generator import generate
 from warehouse.env.layout import make_layout
@@ -70,11 +71,11 @@ def test_noisy_labels_are_still_upper_bounds(layout, starts, h_star):
     """Property 3.1 must survive the dial, or the training data is garbage."""
     worker = Agent(ManhattanHeuristic(layout), 2.0, 5_000, "w", noise=0.4, seed=3)
     for i, start in enumerate(starts):
-        trace = worker.work(layout, start, i)
-        if trace is None:
+        run = worker.work(Scenario.over(layout, start), i)
+        if not run.solved:
             continue
-        for state, label in trace.samples():
-            assert label >= h_star[state]
+        for t, state in enumerate(run.states()):
+            assert run.cost - t >= h_star[state]
 
 
 def test_incumbents_still_improve_under_noise(layout, starts):
@@ -113,15 +114,3 @@ def test_identical_workers_differ_only_by_seed(layout, starts):
         for i, s in enumerate(starts)
         if a.solve(layout, s, i).solved and b.solve(layout, s, i).solved
     )
-
-
-def test_make_workers_accepts_scalar_or_list(layout):
-    assert all(w.noise == 0.2 for w in make_workers(layout, [10, 20], 2.0, 0.2))
-    assert [w.noise for w in make_workers(layout, [10, 20], 2.0, [0.1, 0.3])] == [0.1, 0.3]
-    with pytest.raises(ValueError):
-        make_workers(layout, [10, 20], 2.0, [0.1])
-
-
-def test_diversity_is_one_without_noise(layout, starts):
-    d = trace_diversity(layout, starts[:8], 5_000, 2.0, noise=0.0, n_workers=4)
-    assert d["mean_distinct_traces"] == 1.0

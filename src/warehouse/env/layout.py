@@ -132,6 +132,32 @@ class Layout:
         )
 
 
+def place_shelves(
+    width: int,
+    height: int,
+    n_shelves: int,
+    n_needed: int,
+    rng: random.Random,
+) -> tuple[frozenset[int], tuple[int, ...]]:
+    """Blocked cells leaving one connected free region, and that region.
+
+    Shelves are scattered at random, then rejected and resampled until the
+    free cells form one component, so solvability is never in doubt: under
+    carry semantics any placement on a connected region is solvable.
+    """
+    n = width * height
+    for _ in range(1000):
+        shelves = frozenset(rng.sample(range(n), n_shelves))
+        probe = Layout(width, height, shelves, ())
+        if len(probe.free) < n_needed or not probe.is_connected():
+            continue
+        return shelves, probe.free
+    raise RuntimeError(
+        f"could not place {n_shelves} shelves on {width}x{height} leaving a "
+        f"connected region with room for {n_needed} occupied cells"
+    )
+
+
 def make_layout(
     width: int,
     height: int,
@@ -139,20 +165,8 @@ def make_layout(
     shelf_density: float = 0.15,
     rng: random.Random | None = None,
 ) -> Layout:
-    """Build a random layout whose free region is connected.
-
-    Shelves are scattered at ``shelf_density``, then rejected and resampled
-    until the free cells form one component, so solvability is never in doubt:
-    under carry semantics any placement on a connected region is solvable.
-    """
+    """A random layout with random targets, for probing one fixed warehouse."""
     rng = rng or random.Random(0)
-    n = width * height
-    n_shelves = int(round(shelf_density * n))
-    for _ in range(1000):
-        shelves = frozenset(rng.sample(range(n), n_shelves))
-        probe = Layout(width, height, shelves, tuple(range(n_boxes)))
-        if len(probe.free) < n_boxes + 1 or not probe.is_connected():
-            continue
-        targets = tuple(rng.sample(probe.free, n_boxes))
-        return Layout(width, height, shelves, targets)
-    raise RuntimeError("could not place shelves leaving a connected free region")
+    n_shelves = int(round(shelf_density * width * height))
+    shelves, free = place_shelves(width, height, n_shelves, n_boxes + 1, rng)
+    return Layout(width, height, shelves, tuple(rng.sample(free, n_boxes)))

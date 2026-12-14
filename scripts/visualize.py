@@ -1,21 +1,27 @@
 #!/usr/bin/env python3
-"""Step through solved jobs in a browser, to eyeball that the pieces work.
+"""Step through finished jobs in a browser, to eyeball that the pieces work.
 
-Reads a run file and writes a self-contained HTML page: pick an instance,
-click Step, and watch the worker move. Each frame shows the action taken, the
-training label the step would produce, and the Manhattan heuristic's estimate,
-so a wrong heuristic or a broken transition shows up immediately.
+Reads job records and writes a self-contained HTML page: pick a job, click
+Step, and watch the worker move. Each frame shows the action taken, the steps
+remaining on the path, and the Manhattan heuristic's estimate, so a wrong
+heuristic or a broken transition shows up immediately. The states are replayed
+from the recorded actions, so a corrupt record fails here too.
 
-    python3 scripts/visualize.py --run runs/small__worker_b1600.json --open
-    python3 scripts/visualize.py --scenario scenarios/small.json --budget 5000
+    python3 scripts/visualize.py --run runs --open
+    python3 scripts/visualize.py --run runs/run_scenario_007.json --open
+    python3 scripts/visualize.py --run runs/worker_b400 --open
+    python3 scripts/visualize.py --scenarios scenarios --budget 5000
 
-Given a scenario rather than a run it solves the instances itself, which is
-the quickest way to look at a layout you have just generated.
+Given a scenario folder rather than a run it solves the scenarios itself,
+which is the quickest way to look at a set you have just generated.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
+import subprocess
 import sys
 import webbrowser
 from pathlib import Path
@@ -23,9 +29,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from warehouse.agents.agent import Agent
-from warehouse.data.scenario import Scenario
-from warehouse.data.trace import RunFile
-from warehouse.env.layout import Layout
+from warehouse.data.run import load_runs
+from warehouse.data.scenario import load_scenarios
 from warehouse.heuristics.manhattan import ManhattanHeuristic
 
 TEMPLATE = r"""<!DOCTYPE html>
@@ -89,12 +94,12 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="panel">
       <div class="row"><span>step</span><span class="big" id="t">0</span></div>
       <div class="row"><span>action</span><span id="act">&mdash;</span></div>
-      <div class="row"><span>label (steps left)</span><span id="lab">&mdash;</span></div>
+      <div class="row"><span>steps left</span><span id="lab">&mdash;</span></div>
       <div class="row"><span>h manhattan</span><span id="h">&mdash;</span></div>
-      <div class="row"><span>h &minus; label</span><span id="gap">&mdash;</span></div>
+      <div class="row"><span>h &minus; steps left</span><span id="gap">&mdash;</span></div>
     </div>
     <div class="panel">
-      <div class="row"><span>plan cost</span><span id="cost"></span></div>
+      <div class="row"><span>solution cost</span><span id="cost"></span></div>
       <div class="row"><span>expansions</span><span id="exp"></span></div>
       <div class="row"><span>solutions found</span><span id="inc"></span></div>
       <div class="row"><span>proved optimal</span><span id="opt"></span></div>
@@ -107,30 +112,37 @@ const PAL = ["#e8b84b","#6fcf97","#df7b7b","#9b8cf0","#4fc3d9","#e08cc0","#b5cc5
 const g = document.getElementById("grid"), pick = document.getElementById("pick");
 let ti = 0, t = 0, timer = null;
 
-D.traces.forEach((tr,i)=>{
+D.jobs.forEach((tr,i)=>{
   const o=document.createElement("option"); o.value=i;
-  o.textContent=`instance ${tr.instance_id} — cost ${tr.cost}, ${tr.expansions} expansions`;
+  o.textContent=`${tr.scenario} · ${tr.worker} — cost ${tr.cost}, ${tr.expansions} expansions`;
   pick.appendChild(o);
 });
 
-g.style.gridTemplateColumns = `repeat(${D.width}, var(--cs))`;
-g.style.setProperty("--cs", Math.max(22, Math.min(46, Math.floor(430/D.width)))+"px");
-const cells=[];
-for(let c=0;c<D.width*D.height;c++){
-  const d=document.createElement("div"); d.className="cell";
-  if(D.shelves.includes(c)) d.classList.add("shelf");
-  const ti2=D.targets.indexOf(c);
-  if(ti2>=0){ d.classList.add("target"); d.style.setProperty("--tc",PAL[ti2%PAL.length]); }
-  g.appendChild(d); cells.push(d);
+let cells=[];
+function buildGrid(tr){
+  g.innerHTML="";
+  g.style.gridTemplateColumns = `repeat(${tr.width}, var(--cs))`;
+  g.style.setProperty("--cs", Math.max(22, Math.min(46, Math.floor(430/tr.width)))+"px");
+  cells=[];
+  for(let c=0;c<tr.width*tr.height;c++){
+    const d=document.createElement("div"); d.className="cell";
+    if(tr.shelves.includes(c)) d.classList.add("shelf");
+    const k=tr.targets.indexOf(c);
+    if(k>=0){ d.classList.add("target"); d.style.setProperty("--tc",PAL[k%PAL.length]); }
+    g.appendChild(d); cells.push(d);
+  }
 }
 
 function render(){
-  const tr=D.traces[ti], f=tr.frames[t];
+  const tr=D.jobs[ti], f=tr.frames[t];
+  if(cells.length!==tr.width*tr.height || g.dataset.ti!==String(ti)){
+    buildGrid(tr); g.dataset.ti=String(ti);
+  }
   cells.forEach(c=>{c.querySelectorAll(".box,.agent").forEach(e=>e.remove());});
   f.boxes.forEach((cell,b)=>{
     if(b===f.carried) return;
     const e=document.createElement("div");
-    e.className="box"+(cell===D.targets[b]?" placed":"");
+    e.className="box"+(cell===tr.targets[b]?" placed":"");
     e.style.background=PAL[b%PAL.length]; e.textContent=b;
     cells[cell].appendChild(e);
   });
@@ -146,7 +158,7 @@ function render(){
   const gap=f.h-f.label;
   const gEl=document.getElementById("gap");
   gEl.textContent=gap; gEl.className=gap>0?"warn":"";
-  gEl.title=gap>0?"h exceeds the label: inadmissible on this path":"";
+  gEl.title=gap>0?"h exceeds the steps actually left: inadmissible here":"";
   document.getElementById("cost").textContent=tr.cost;
   document.getElementById("exp").textContent=tr.expansions;
   document.getElementById("inc").textContent=tr.n_incumbents;
@@ -155,13 +167,13 @@ function render(){
   document.getElementById("back").disabled=(t===0);
   document.getElementById("step").disabled=(t>=tr.cost);
   document.getElementById("meta").textContent=
-    `${D.agent} · budget ${D.budget} · weight ${D.weight} · `+
-    `${D.width}×${D.height} grid, ${D.n_boxes} boxes · `+
-    `${D.traces.length} solved instances`;
+    `${tr.worker} · budget ${tr.budget} · weight ${tr.weight} · `+
+    `${tr.width}×${tr.height} grid, ${tr.shelves.length} shelves, `+
+    `${tr.targets.length} boxes · ${D.jobs.length} finished job(s) shown`;
 }
 function stop(){ if(timer){clearInterval(timer);timer=null;
   document.getElementById("play").textContent="Play";} }
-function step(d){ const m=D.traces[ti].cost;
+function step(d){ const m=D.jobs[ti].cost;
   t=Math.max(0,Math.min(m,t+d)); if(t>=m) stop(); render(); }
 
 document.getElementById("step").onclick=()=>{stop();step(1)};
@@ -169,7 +181,7 @@ document.getElementById("back").onclick=()=>{stop();step(-1)};
 document.getElementById("reset").onclick=()=>{stop();t=0;render()};
 document.getElementById("play").onclick=e=>{
   if(timer) return stop();
-  if(t>=D.traces[ti].cost) t=0;
+  if(t>=D.jobs[ti].cost) t=0;
   e.target.textContent="Pause"; timer=setInterval(()=>step(1),260);
 };
 pick.onchange=()=>{stop();ti=+pick.value;t=0;render()};
@@ -184,69 +196,107 @@ render();
 """
 
 
-def build_payload(layout: Layout, traces, agent_name, budget, weight, limit):
-    """Pre-render every frame in Python so the page only has to draw."""
-    h = ManhattanHeuristic(layout)
+def build_payload(runs, limit):
+    """Pre-render every frame in Python so the page only has to draw.
+
+    Each job carries its own grid, shelves and targets, and names the worker
+    that did it: scenarios do not share a layout and a folder may hold several
+    workers' records, so the page rebuilds the board and the header when you
+    switch job. The states come from replaying the recorded actions.
+    """
     out = []
-    for tr in traces[:limit]:
+    for run in runs[:limit]:
+        layout = run.scenario.layout
+        h = ManhattanHeuristic(layout)
         frames = []
-        for i, s in enumerate(tr.states):
+        for i, s in enumerate(run.states()):
             frames.append({
                 "agent": s.agent,
                 "boxes": [s.box_cell(b) for b in range(layout.n_boxes)],
                 "carried": s.carried,
-                "action": tr.actions[i - 1].label if i else "",
-                "label": tr.cost - i,
+                "action": run.actions[i - 1].label if i else "",
+                "label": run.cost - i,
                 "h": int(h.value(s)),
             })
         out.append({
-            "instance_id": tr.instance_id, "cost": tr.cost,
-            "expansions": tr.expansions, "n_incumbents": tr.n_incumbents,
-            "exhausted": tr.exhausted, "frames": frames,
+            "scenario": run.scenario.name, "cost": run.cost,
+            "worker": run.worker.name, "budget": run.worker.budget,
+            "weight": run.worker.weight,
+            "expansions": run.expansions, "n_incumbents": run.n_incumbents,
+            "exhausted": run.exhausted,
+            "width": layout.width, "height": layout.height,
+            "shelves": sorted(layout.shelves), "targets": list(layout.targets),
+            "frames": frames,
         })
-    return {
-        "width": layout.width, "height": layout.height,
-        "shelves": sorted(layout.shelves), "targets": list(layout.targets),
-        "n_boxes": layout.n_boxes, "agent": agent_name,
-        "budget": budget, "weight": weight, "traces": out,
-    }
+    return {"jobs": out}
+
+
+def _open_in_browser(path: Path) -> None:
+    """Open a local file in a browser, WSL included.
+
+    Under WSL there is usually no Linux browser for xdg-open to find, so hand
+    the file to Windows instead: wslview if wslu is installed, otherwise
+    explorer.exe on the UNC path that wslpath builds.
+    """
+    if _is_wsl():
+        if shutil.which("wslview"):
+            subprocess.run(["wslview", str(path)], check=False)
+            return
+        if shutil.which("explorer.exe"):
+            win = subprocess.run(["wslpath", "-w", str(path)],
+                                 capture_output=True, text=True, check=False)
+            target = win.stdout.strip() or str(path)
+            # explorer.exe reports failure even when it succeeds; ignore it.
+            subprocess.run(["explorer.exe", target], check=False)
+            return
+        print(f"no way to open a browser from WSL; open {path} yourself")
+        return
+    if not webbrowser.open(path.as_uri()):
+        print(f"no browser found; open {path} yourself")
+
+
+def _is_wsl() -> bool:
+    if os.environ.get("WSL_DISTRO_NAME"):
+        return True
+    try:
+        return "microsoft" in Path("/proc/version").read_text().lower()
+    except OSError:
+        return False
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     src = ap.add_mutually_exclusive_group(required=True)
-    src.add_argument("--run", help="a run file from runs/")
-    src.add_argument("--scenario", help="a scenario file; solved on the spot")
-    ap.add_argument("--budget", type=int, default=10_000, help="with --scenario")
-    ap.add_argument("--weight", type=float, default=2.0, help="with --scenario")
-    ap.add_argument("--limit", type=int, default=40, help="instances to embed")
+    src.add_argument("--run", help="a job record, or a folder of them")
+    src.add_argument("--scenarios", help="a scenario directory; solved on the spot")
+    ap.add_argument("--budget", type=int, default=10_000, help="with --scenarios")
+    ap.add_argument("--weight", type=float, default=2.0, help="with --scenarios")
+    ap.add_argument("--limit", type=int, default=40, help="scenarios to embed")
     ap.add_argument("--out", default="runs/visualize.html")
     ap.add_argument("--open", action="store_true", help="open in a browser")
     args = ap.parse_args()
 
     if args.run:
-        run = RunFile.load(args.run)
-        layout = Layout.from_json(run.layout)
-        traces = run.traces
-        name, budget, weight = run.agent_name, run.budget, run.weight
-        title = f"{run.scenario} · {run.agent_name}"
+        try:
+            runs = load_runs(args.run)
+        except FileNotFoundError as exc:
+            sys.exit(str(exc))
+        title = f"{args.run} · recorded jobs"
     else:
-        scenario = Scenario.load(args.scenario)
-        layout = scenario.layout
-        worker = Agent(ManhattanHeuristic(layout), args.weight, args.budget, "live")
-        traces = []
-        for i, s in enumerate(scenario.instances[: args.limit]):
-            tr = worker.work(layout, s, i)
-            if tr:
-                traces.append(tr)
-        name, budget, weight = "live", args.budget, args.weight
-        title = f"{scenario.name} · solved live"
+        runs = []
+        for i, scenario in enumerate(load_scenarios(args.scenarios)[: args.limit]):
+            worker = Agent(ManhattanHeuristic(scenario.layout), args.weight,
+                           args.budget, "live")
+            runs.append(worker.work(scenario, i))
+        title = f"{args.scenarios} · solved live"
 
-    if not traces:
-        sys.exit("nothing to show: no instance was solved")
+    finished = [r for r in runs if r.solved]
 
-    payload = build_payload(layout, traces, name, budget, weight, args.limit)
+    if not finished:
+        sys.exit("nothing to show: no job in it was finished")
+
+    payload = build_payload(finished, args.limit)
     html = (TEMPLATE
             .replace("__DATA__", json.dumps(payload, separators=(",", ":")))
             .replace("__TITLE__", title))
@@ -254,9 +304,9 @@ def main() -> None:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html)
-    print(f"{len(payload['traces'])} instances written to {out.resolve()}")
+    print(f"{len(payload['jobs'])} finished job(s) written to {out.resolve()}")
     if args.open:
-        webbrowser.open(out.resolve().as_uri())
+        _open_in_browser(out.resolve())
     else:
         print("open it in a browser, or re-run with --open")
 

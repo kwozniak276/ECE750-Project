@@ -1,110 +1,110 @@
-"""Traces, labels, pooling and SAI."""
+"""Scenario files and job records: what is written, and what comes back."""
+import json
 import random
 
 import pytest
 
-from warehouse.agents.agent import Agent, make_workers
-from warehouse.data.dataset import add_random_samples, label_error, pool, sai
-from warehouse.data.scenario import Scenario
-from warehouse.data.trace import RunFile, Trace
-from warehouse.env.generator import generate
-from warehouse.env.layout import make_layout
+from warehouse.agents.agent import Agent
+from warehouse.data.run import Run, Worker, load_runs
+from warehouse.data.scenario import Scenario, load_scenarios, save_all
+from warehouse.env.generator import generate_scenarios
 from warehouse.heuristics.manhattan import ManhattanHeuristic
 from warehouse.search.exhaustive import perfect_h
 
 
+def worker(scenario, budget=5_000, name="w"):
+    return Agent(ManhattanHeuristic(scenario.layout), 2.0, budget, name)
+
+
 @pytest.fixture(scope="module")
-def setup():
-    layout = make_layout(5, 5, 2, 0.1, random.Random(31))
-    starts = generate(layout, 15, random.Random(32))
-    return layout, starts
+def scenarios():
+    return generate_scenarios(12, 5, 5, 2, 2, random.Random(31))
 
 
-def test_labels_never_undercut_the_truth(setup):
-    """Property 3.1: a recorded label is witnessed by a real path, so h <= label."""
-    layout, starts = setup
-    h_star = perfect_h(layout)
-    worker = Agent(ManhattanHeuristic(layout), 2.0, 5_000, "w")
-    for i, start in enumerate(starts):
-        trace = worker.work(layout, start, i)
-        for state, label in trace.samples():
-            assert label >= h_star[state]
+@pytest.fixture(scope="module")
+def runs(scenarios):
+    return [worker(s).work(s, i) for i, s in enumerate(scenarios)]
 
 
-def test_labels_count_down_to_zero(setup):
-    layout, starts = setup
-    worker = Agent(ManhattanHeuristic(layout), 2.0, 5_000, "w")
-    trace = worker.work(layout, starts[0], 0)
-    labels = [label for _, label in trace.samples()]
-    assert labels == list(range(trace.cost, -1, -1))
+# ---- scenarios -----------------------------------------------------------
+def test_scenario_round_trip(scenarios, tmp_path):
+    """A scenario file holds exactly what distinguishes one start from another."""
+    paths = save_all(scenarios, tmp_path)
+    assert [Scenario.load(p) for p in paths] == scenarios
+    assert load_scenarios(tmp_path) == scenarios
+    assert load_scenarios(paths[0]) == [scenarios[0]]
+
+    written = json.loads(paths[0].read_text())
+    assert set(written) == {"width", "height", "worker", "boxes", "targets", "shelves"}
 
 
-def test_ordinary_contract_yields_one_sample(setup):
-    layout, starts = setup
-    worker = Agent(ManhattanHeuristic(layout), 2.0, 5_000, "w")
-    traces = [worker.work(layout, s, i) for i, s in enumerate(starts)]
-    assert len(pool(traces, "ordinary")) == len(traces)
-    assert len(pool(traces, "recording")) > len(traces)
+def test_scenario_rebuilds_the_engine_view(scenarios):
+    for scenario in scenarios:
+        layout, start = scenario.layout, scenario.start
+        assert layout.targets == tuple(scenario.flat(t) for t in scenario.targets)
+        assert start.agent == scenario.flat(scenario.worker)
+        assert start.agent not in layout.shelves
+        assert all(b not in layout.shelves for b in start.boxes)
+        assert layout.is_connected()
 
 
-def test_sai_keeps_the_minimum(setup):
-    layout, starts = setup
-    from warehouse.env.state import NO_BOX, State
-
-    s = State(layout.free[0], tuple(layout.free[1:3]), NO_BOX)
-    assert sai([(s, 9), (s, 4), (s, 7)]) == {s: 4}
-
-
-def test_sai_never_breaks_the_bound(setup):
-    layout, starts = setup
-    h_star = perfect_h(layout)
-    workers = make_workers(layout, [100, 5_000])
-    traces = [w.work(layout, s, i) for w in workers for i, s in enumerate(starts)]
-    traces = [t for t in traces if t]
-    labelled = sai(pool(traces))
-    assert all(label >= h_star[s] for s, label in labelled.items())
-    assert label_error(labelled, h_star)["mean_excess"] >= 0
+# ---- job records ---------------------------------------------------------
+def test_replay_rebuilds_the_path(scenarios, runs):
+    """The states are not stored; replaying the actions has to reproduce them."""
+    for scenario, run in zip(scenarios, runs):
+        states = run.states()
+        assert states[0] == scenario.start
+        assert len(states) == len(run.actions) + 1
+        if run.solved:
+            assert states[-1].boxes == scenario.layout.targets
+            assert run.cost == len(run.actions)
 
 
-def test_random_samples_get_the_highest_label(setup):
-    layout, starts = setup
-    worker = Agent(ManhattanHeuristic(layout), 2.0, 5_000, "w")
-    traces = [worker.work(layout, s, i) for i, s in enumerate(starts)]
-    base = sai(pool(traces))
-    padded = add_random_samples(base, layout, 0.2, random.Random(33))
-    assert len(padded) > len(base)
-    high = max(base.values()) + 1
-    for state, label in padded.items():
-        if state not in base:
-            assert label == high
+def test_a_corrupt_record_raises_rather_than_lying(scenarios):
+    """An edited action sequence must fail loudly, not pass off a fake path."""
+    run = worker(scenarios[0]).work(scenarios[0], 0)
+    assert run.solved
+    truncated = {**run.to_json(), "actions": run.to_json()["actions"][:-1]}
+    with pytest.raises(ValueError):
+        Run.from_json(truncated).states()
 
 
-def test_a_failed_worker_records_nothing(setup):
-    layout, starts = setup
-    hopeless = Agent(ManhattanHeuristic(layout), 2.0, 1, "w")
-    assert any(hopeless.work(layout, s, i) is None for i, s in enumerate(starts))
+def test_a_failed_job_is_still_a_record(scenarios):
+    """Out of budget: no path, but the effort is still observed."""
+    run = worker(scenarios[0], budget=1, name="hopeless").work(scenarios[0], 0)
+    assert not run.solved
+    assert run.cost is None and run.actions == []
+    assert run.expansions > 0
+    assert run.states() == [scenarios[0].start]
 
 
-def test_scenario_and_run_round_trip(setup, tmp_path):
-    layout, starts = setup
-    scenario = Scenario("t", layout, starts, seed=1)
-    reloaded = Scenario.load(scenario.save(tmp_path / "s.json"))
-    assert reloaded.instances == scenario.instances
-    assert reloaded.layout == scenario.layout
-
-    worker = Agent(ManhattanHeuristic(layout), 2.0, 5_000, "w")
-    traces = [worker.work(layout, s, i) for i, s in enumerate(starts)]
-    run = RunFile("t", layout.to_json(), "w", 5_000, 2.0, traces, len(starts))
-    back = RunFile.load(run.save(tmp_path / "r.json"))
-    assert [t.states for t in back.traces] == [t.states for t in traces]
-    assert [t.actions for t in back.traces] == [t.actions for t in traces]
+def test_a_recorded_path_is_never_shorter_than_the_truth(scenarios, runs):
+    """A worker's path is real, so it cannot beat the optimum."""
+    for scenario, run in zip(scenarios, runs):
+        if run.solved:
+            assert run.cost >= perfect_h(scenario.layout)[scenario.start]
 
 
-def test_encoder_is_one_hot(setup):
-    from warehouse.data.encoding import Encoder
+def test_run_round_trip(scenarios, runs, tmp_path):
+    for run in runs:
+        run.save(tmp_path / run.filename)
+    back = sorted(load_runs(tmp_path), key=lambda r: r.scenario.name)
 
-    layout, starts = setup
-    enc = Encoder(layout)
-    v = enc(starts[0])
-    assert v.shape == (enc.width,)
-    assert v.sum() == pytest.approx(1 + layout.n_boxes + 1)
+    assert len(back) == len(runs)
+    for before, after in zip(sorted(runs, key=lambda r: r.scenario.name), back):
+        assert after.actions == before.actions
+        assert after.states() == before.states()
+        assert after.worker == before.worker
+        assert after.solved == before.solved and after.cost == before.cost
+        assert after.expansions == before.expansions
+
+
+def test_one_file_per_job(scenarios, tmp_path):
+    """One record per scenario, and it names the worker who took it."""
+    for i, scenario in enumerate(scenarios):
+        run = worker(scenario, 400, "worker_b400").work(scenario, i)
+        run.save(tmp_path / run.filename)
+    assert len(list(tmp_path.glob("run_scenario_*.json"))) == len(scenarios)
+
+    back = load_runs(tmp_path)
+    assert {r.worker for r in back} == {Worker("worker_b400", 400, 0.0, 2.0, 0)}
