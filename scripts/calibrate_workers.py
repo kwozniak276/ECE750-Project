@@ -6,7 +6,7 @@ Nothing about the draw targets a skill level; each candidate is then run over a
 shared set of calibration seeds and its mean episode reward *is* its aptitude.
 A ladder of workers spanning the measured range is written to disk.
 
-    python scripts/calibrate_workers.py --candidates 60 --tiers 5
+    .venv/bin/python scripts/calibrate_workers.py --candidates 60 --tiers 5
 """
 
 from __future__ import annotations

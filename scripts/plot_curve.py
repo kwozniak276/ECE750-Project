@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Charts and a table from ``reports/curve.json``.
 
-Two questions, two charts: does the AI get better as more traces are bought
-(``curve.png``), and does the aptitude of the worker who produced them change
-what they are worth (``aptitude.png``).
+Two questions, two charts: does the AI improve as it is given more
+demonstrations (``curve.png``), and does the aptitude of the worker who
+produced them change how much they help (``aptitude.png``).
 
-    python scripts/plot_curve.py
+    .venv/bin/python scripts/plot_curve.py
 """
 
 from __future__ import annotations
@@ -66,7 +66,7 @@ def plot_curve(data, cells, out_path):
             continue
         ys = np.array([cells[(name, n)]["mean"] for n in xs])
         es = np.array([cells[(name, n)]["sem"] for n in xs])
-        label = f"{name} ({w['mean_reward']:.0f})"
+        label = f"{name} \u2014 scores {w['mean_reward']:.0f}"
         ax.plot(xs, ys, color=color, marker="o", markersize=5,
                 markeredgecolor="white", markeredgewidth=1.0, label=label, zorder=3)
         if es.max() > 0:
@@ -94,31 +94,34 @@ def plot_curve(data, cells, out_path):
 
     ax.set_xscale("log")
     ax.set_xticks(sizes, [str(s) for s in sizes])
-    ax.set_xlabel("work traces purchased")
+    ax.set_xlabel("demonstrations used for training")
     ax.set_ylabel("mean episode reward")
-    ax.set_title("What bought traces are worth")
+    ax.set_title("AI score against demonstrations given")
     tidy(ax)
 
     ax2.set_xscale("log")
     ax2.set_xticks(sizes, [str(s) for s in sizes])
-    ax2.set_xlabel("work traces purchased")
+    ax2.set_xlabel("demonstrations used for training")
     ax2.set_ylabel("successful landings (%)")
     ax2.set_ylim(-3, 103)
-    ax2.set_title("Landings at or above reward 200")
+    ax2.set_title("Successful landings (reward \u2265 200)")
     tidy(ax2)
 
-    fig.suptitle("Behaviour cloning on LunarLander: AI performance against traces purchased",
-                 fontsize=13, fontweight="semibold", color=TEXT_PRIMARY, x=0.02, ha="left")
+    fig.suptitle("Behaviour cloning on LunarLander: each line is an AI trained on one worker's demonstrations",
+                 fontsize=12.5, fontweight="semibold", color=TEXT_PRIMARY, x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0.17, 1, 0.94))
 
     handles, labels = ax.get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=min(len(labels), 6),
                bbox_to_anchor=(0.5, 0.055),
-               title="trained on traces from (worker's own mean reward)",
+               title="the worker whose demonstrations it learned from, and that worker's own score",
                title_fontsize=9)
     fig.text(0.02, 0.015,
-             f"Dotted rule: the worker's own score on the same {data['config']['eval_seeds']} "
-             f"held-out jobs. Band: \u00b11 SEM over {data['config']['train_seeds']} training seeds.",
+             "Each faint dotted line marks its worker's own score, for comparison. "
+             "Grey dashed line is random actions. Shaded band is \u00b11 standard error over "
+             f"{data['config']['train_seeds']} models trained on identical data. "
+             f"All scores measured on the same {data['config']['eval_seeds']} held-out jobs, "
+             "which appear in no demonstration set.",
              fontsize=8, color=TEXT_SECONDARY, ha="left")
     fig.savefig(out_path)
     plt.close(fig)
@@ -146,22 +149,26 @@ def plot_aptitude(data, cells, out_path):
         color = SERIES[i % len(SERIES)]
         ax.errorbar(xs, ys, yerr=es, color=color, marker="o", markersize=6,
                     markeredgecolor="white", markeredgewidth=1.0, capsize=0,
-                    elinewidth=1.0, label=f"{n} traces", zorder=3)
+                    elinewidth=1.0, label=f"{n} demonstrations", zorder=3)
 
     lo = min(w["mean_reward"] for w in workers)
     hi = max(w["mean_reward"] for w in workers)
     ax.plot([lo, hi], [lo, hi], color=TEXT_SECONDARY, linestyle="--",
             linewidth=1.0, alpha=0.6, zorder=1)
-    ax.annotate("AI matches its teacher", xy=(hi, hi), xytext=(-6, 6),
+    ax.annotate("AI = worker", xy=(hi, hi), xytext=(-4, 10),
                 textcoords="offset points", fontsize=8, color=TEXT_SECONDARY,
-                ha="right")
+                ha="right", rotation=38, rotation_mode="anchor")
 
-    ax.set_xlabel("worker's own mean episode reward (aptitude)")
-    ax.set_ylabel("AI mean episode reward")
-    ax.set_title("Does whose traces you buy matter?")
+    ax.set_xlabel("the worker's own score (aptitude)")
+    ax.set_ylabel("score of the AI trained on that worker")
+    ax.set_title("Does whose demonstrations you learn from matter?")
     ax.legend(loc="upper left")
     tidy(ax)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.075, 1, 1))
+    fig.text(0.01, 0.015,
+             "On the grey dashed line the AI exactly equals the worker it learned from; above it, "
+             "the AI is better.\nBars are \u00b11 standard error over 3 models trained on identical data.",
+             fontsize=8, color=TEXT_SECONDARY, ha="left", va="bottom")
     fig.savefig(out_path)
     plt.close(fig)
     print(f"wrote {out_path}")

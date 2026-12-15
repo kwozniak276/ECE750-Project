@@ -4,8 +4,8 @@
 Rendering is off everywhere else in this project; this script is the one place
 it is on, and nothing it does feeds back into the experiment.
 
-    python scripts/play.py --worker reference --episodes 3
-    python scripts/play.py --model models/worker_t5_n200_s0.pt --video reports/ai.mp4
+    .venv/bin/python scripts/play.py --worker reference --episodes 3
+    .venv/bin/python scripts/play.py --model models/worker_t5_n200_s0.pt --video reports/ai.mp4
 """
 
 from __future__ import annotations

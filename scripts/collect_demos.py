@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Buy work traces from each worker in the ladder.
+"""Record a demonstration set from each worker in the ladder.
 
 Every worker is given the *same* jobs, in the same order, so a dataset of n
 demonstrations is the first n of that shared list -- which makes the datasets
 along the learning curve nested, and makes two workers' datasets comparable
-job for job.  Failed attempts are kept: a platform that buys a trace buys
-whatever the worker produced.
+job for job.  Failed attempts are kept: a demonstration set is
+whatever the worker produced, crashes included.
 
-    python scripts/collect_demos.py --n 200
+    .venv/bin/python scripts/collect_demos.py --n 200
 """
 
 from __future__ import annotations

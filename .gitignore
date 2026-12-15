@@ -6,15 +6,22 @@ __pycache__/
 .venv/
 venv/
 
-# Experiment output: regenerate with the commands in README.md
-data/**/*.npz
-data/**/*.json
+# Bought work traces: bulk, and byte-identical on regeneration from
+# data/workers.json in about 10 seconds.
+#   .venv/bin/python scripts/collect_demos.py --n 200
+data/demos/
+
+# The worker ladder is NOT ignored. It is small, it defines who the workers
+# are, and every trace and result downstream is meaningless without it.
+
+# Trained models: ~2.6 MB, rebuilt by run_curve.py --save-models
 models/
-reports/*.png
-reports/*.json
-reports/*.csv
+
+# reports/ IS tracked -- the charts, tables and raw result rows are the
+# deliverable, and they cost ~9 minutes to rebuild. Only rendered video is
+# ignored, because it is a demo artifact rather than a result.
+reports/*.mp4
 videos/
-*.mp4
 
 # Scratch
 sandbox/

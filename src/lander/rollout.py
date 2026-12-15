@@ -1,9 +1,12 @@
-"""Running episodes, and the two things a platform can buy from one.
+"""Running episodes, and the two views an episode can be reduced to.
 
-A *work trace* is the full sequence of (state, action) pairs.  A *finished
-product* is the terminal outcome and the quality score alone -- what the
-platform sees under an ordinary contract.  Both come out of the same episode,
-so one rollout can serve either contract.
+A *work trace* is the full sequence of (state, action) pairs -- the thing
+behaviour cloning trains on.  A *finished product* is the terminal outcome and
+the quality score alone, with the actions stripped out.  Both come out of the
+same episode.
+
+The second view is unused by the experiment as it stands.  It is the hook for
+the economic model, where the two correspond to different contracts.
 """
 
 from __future__ import annotations
@@ -45,7 +48,10 @@ class EpisodeResult:
 
     @property
     def product(self) -> dict:
-        """The finished product: outcome and quality, no actions."""
+        """Outcome and quality with the actions stripped out.
+
+        Unused by the current experiment; see the module docstring.
+        """
         return {"seed": self.seed, "reward": self.reward,
                 "outcome": self.outcome, "steps": self.steps}
 

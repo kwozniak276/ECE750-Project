@@ -3,7 +3,7 @@
 A seed *is* a task: the same seed gives every worker and every model the same
 randomized initial conditions.  Calibration, demonstration and evaluation draw
 from blocks that never overlap, so nothing a model is evaluated on was ever
-bought from a worker.
+demonstrated to it.
 """
 
 CALIBRATION = range(0, 10_000)

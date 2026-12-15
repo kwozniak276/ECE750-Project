@@ -1,9 +1,9 @@
-"""Saving and loading purchased work traces.
+"""Saving and loading worker demonstrations.
 
 One ``.npz`` holds every trace one worker produced, with an index so the
 variable-length episodes can be sliced back out.  The finished-product fields
-(reward, outcome) ride along, because the platform sees those under either
-contract.
+(reward, outcome) ride along, because they are available whether or not the
+actions are.
 """
 
 from __future__ import annotations

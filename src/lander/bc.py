@@ -1,8 +1,8 @@
-"""Behaviour cloning: turn purchased work traces into a deployable policy.
+"""Behaviour cloning: turn worker demonstrations into a deployable policy.
 
-Every (state, action) pair in a purchased trace is one supervised example.
-Nothing but the worker's own action is ever used as a label -- the platform
-never sees an optimal action, only what the worker did.
+Every (state, action) pair in a demonstration is one supervised example.
+Nothing but the worker's own action is ever used as a label: no optimal action
+is ever computed, only what the worker actually did.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""LunarLander worker/platform experiment."""
+"""LunarLander worker-demonstration experiment."""
 
 from lander.workers import Worker, ControllerParams, BASE_PARAMS, heuristic_action
 from lander.rollout import rollout, evaluate, EpisodeResult

@@ -1,8 +1,11 @@
 # LunarLander — worker traces and the AI that learns from them
 
-Task environment for the ECE750 worker/platform game. A platform buys work
-traces from scripted pilots of differing skill and trains an AI, by behaviour
-cloning, to do their job.
+Task environment for the ECE750 worker/platform project. Scripted pilots of
+differing skill fly LunarLander, their flights are recorded as demonstrations,
+and an AI is trained on those demonstrations by behaviour cloning.
+
+No economic model is implemented yet. Nothing here is bought or sold; this
+stage only establishes what demonstrations are worth in performance terms.
 
 This replaces the warehouse-planning environment (kept in `../../archive/`),
 where a learned search heuristic never beat the hand-coded one.
@@ -62,12 +65,15 @@ jobs, and keeps a ladder spanning the measured range. A representative ladder:
 | `worker_t5` | 277 | 100% |
 | `reference` | 262 | 93% |
 
-**Contracts** — a *work trace* is the full `(state, action)` sequence; a
-*finished product* (`EpisodeResult.product`) is the terminal outcome and the
-quality score with the actions stripped out. Both come out of one rollout.
+**Two views of an episode** — a *work trace* is the full `(state, action)`
+sequence, and this is what behaviour cloning trains on. A *finished product*
+(`EpisodeResult.product`) is the terminal outcome and the quality score with
+the actions stripped out. Both come out of one rollout. The second is unused
+so far; it is the hook for the ordinary-versus-recording contract distinction
+when the economic model arrives.
 
 **AI** (`src/lander/policy.py`, `src/lander/bc.py`) — an MLP, 8 → 64 → 64 → 4,
-ReLU, cross-entropy, Adam. Every pair in a purchased trace is one supervised
+ReLU, cross-entropy, Adam. Every pair in a demonstration is one supervised
 example, and the only label is the action the worker took: no optimal action
 is ever computed, because in the scenario this models nobody has one. Inputs
 are standardized with training-set statistics that travel with the model. A
@@ -75,21 +81,23 @@ small validation split is held out and the best-validation weights are kept,
 which stops the five-trace models from being fitted into noise. At deployment
 the policy takes the argmax logit, so a deployed model is deterministic.
 
-**Failed attempts are kept.** A platform that buys a trace buys whatever the
-worker produced, crashes included — which is most of what `worker_t1` sells.
+**Failed attempts are kept.** A demonstration set is whatever the worker
+produced, crashes included — which is most of what `worker_t1` produces. No
+filtering to successful flights.
 
 ## Seed hygiene
 
 `src/lander/seeds.py` keeps three disjoint blocks: calibration `0…`,
 demonstrations `100000…`, evaluation `900000…`. Every model is scored on the
-same held-out evaluation jobs, and no worker was ever paid for one of them.
+same held-out evaluation jobs, and none of those jobs appears in any
+demonstration set.
 Datasets along the learning curve are nested by construction — the first 5
 traces are a prefix of the first 10 — and every worker is given the same jobs
 in the same order, so two workers' datasets are comparable job for job.
 
 ## What the experiment varies
 
-Workers (6) × traces purchased (5, 10, 25, 50, 100, 200) × training seeds (3),
+Workers (6) × demonstrations used (5, 10, 25, 50, 100, 200) × training seeds (3),
 each model evaluated on 100 held-out jobs, against two baselines: random
 actions, and each worker's own score on those same jobs. `reports/curve.csv`
 records mean reward, spread across training seeds, within-run reward standard
@@ -100,9 +108,9 @@ adds per-fit rows and runtimes.
 
 115 cells, 522 seconds. The relationship the handoff asked for is there.
 
-| teacher | its own reward | AI @5 | @25 | @200 | AI landings @200 |
+| worker | worker's own score | AI @5 | @25 | @200 | AI landings @200 |
 |---|---|---|---|---|---|
-| random actions | — | — | — | −171 | 0% |
+| random actions | — | — | — | −180 | 0% |
 | `worker_t1` | −49 | −49 | −47 | −48 | 0% |
 | `worker_t2` | 17 | −76 | −14 | 53 | 23% |
 | `worker_t3` | 103 | −115 | −10 | 121 | 55% |
@@ -110,36 +118,83 @@ adds per-fit rows and runtimes.
 | `reference` | 231 | 25 | 230 | 233 | 90% |
 | `worker_t5` | 273 | 194 | 272 | 273 | 100% |
 
-Three things fall out of it, and all three are what the economic model needs.
+### The learning curve is steep and short
 
-**There is a learning curve, and it is steep and short.** Traces from a good
-worker take the AI from nothing to its teacher's level in about 25 of them;
-`worker_t5` is already at 267 after 10. Past that the curve is flat — the
-hundredth trace from a worker you have already copied is worth nothing. The
-left end is where the variance lives: at 5 traces the spread across training
-seeds is 56 reward points for `worker_t5` and 99 for `reference`, against 0.2
-and 14 at 200.
+Demonstrations from a good worker take the AI from nothing to its worker's
+level in about 25 of them, and `worker_t5` is already at 267 after 10. Past
+that the curve is flat: the hundredth demonstration from a worker the model has
+already learned to imitate adds nothing. The left end is where the variance
+lives — at 5 demonstrations the spread across training seeds is 56 reward
+points for `worker_t5` and 99 for `reference`, against 0.2 and 14 at 200.
 
-**The teacher is the ceiling.** Every curve flattens at its own dotted rule and
-none crosses it. Cloning cannot invent skill the demonstrations do not contain,
-which is the assumption the whole market rests on: the platform's AI is worth
-what its training data was worth.
+### Whose demonstrations they are matters more than how many
 
-**Bad traces are nearly worthless but not quite.** `worker_t1`'s AI sits at
-−48 from the first five traces to the two-hundredth: buying more of them buys
-nothing at all. It is still 123 points above random, though, so even a
-hopeless worker's traces carry *something* — enough to fly, not enough to
-land. The interesting tier is the middle: `worker_t3` (103) is the only worker
-still climbing at 200 traces, so its data is the only data whose marginal
-value has not yet gone to zero.
+`worker_t3` trained on 200 demonstrations reaches 121. `worker_t5` trained on
+10 reaches 267. Twenty times the data from a worse worker does not close the
+gap, because the information simply is not in it.
 
-A caveat worth keeping. Validation accuracy is a bad proxy for what the data
-is worth: `worker_t1` fits its own traces to 90% accuracy and lands 0% of the
-time, while `worker_t5` at 5 traces fits to 70% and lands 82%. The platform
-cannot price traces by how well the model fits them.
+### The AI inherits its worker's skill but not their carelessness
+
+This is the result that needed correcting, and it is the interesting one. A
+worker has two separate defects: badly tuned control coefficients, and
+sloppiness (a fixed probability of pressing a random button). The network
+cannot learn a coin flip, so it fits the controller underneath and silently
+discards the fumbles. The AI therefore converges on the worker's *noise-free*
+controller, which for a careless worker is better than the worker themselves:
+
+| worker | sloppiness | as observed | AI @200 | worker with noise removed |
+|---|---|---|---|---|
+| `worker_t1` | 0.083 | −49.0 | −48.0 | −44.6 |
+| `worker_t2` | 0.059 | 16.7 | 52.9 | 44.9 |
+| `worker_t3` | 0.028 | 103.5 | 120.9 | 151.1 |
+| `worker_t4` | 0.024 | 201.5 | 232.8 | 220.9 |
+| `reference` | 0.000 | 230.7 | 232.5 | 230.7 |
+| `worker_t5` | 0.018 | 272.7 | 272.8 | 272.5 |
+
+The AI tracks the right-hand column, not the left. `reference` has no
+sloppiness to remove and gains nothing; `worker_t1` is sloppy *and* badly
+tuned, so removing the sloppiness still leaves a bad controller.
+
+Replacing the deployment rule confirms the mechanism. Sampling from the softmax
+instead of taking the argmax reintroduces randomness and collapses the effect —
+`worker_t2`'s model falls from 61 to 12 and `worker_t4`'s from 233 to 200,
+both back to roughly their worker's observed score.
+
+Two forces decide whether a given AI lands above or below its worker. Removing
+sloppiness pushes it up; distribution shift pushes it down, because the model
+only ever saw states its worker visited and must guess once it drifts off that
+path. `worker_t3` shows the second force clearly: its noise-free controller is
+worth 151, but its AI only reaches 121.
+
+### Bad demonstrations are nearly worthless, but not worthless
+
+`worker_t1`'s AI sits at −48 from the first five demonstrations to the two
+hundredth. More of them changes nothing. It is still 130 points above random,
+though, so even a hopeless worker's demonstrations carry something — enough to
+fall in a controlled way, not enough to land.
+
+### Do not judge demonstrations by how well the model fits them
+
+`worker_t1`'s model reaches 90% agreement with its worker on held-out moments
+and lands 0% of the time. `worker_t5`'s model at 5 demonstrations reaches 70%
+agreement and lands 82% of the time. Fit quality and usefulness come apart
+badly, which matters for any later attempt to price demonstrations.
+
+## Known weaknesses
+
+**The task is easy.** Fixed start position, fixed landing pad, eight state
+features. That is why behaviour cloning works so readily here and why the
+warehouse environment it replaced did not.
+
+**Six workers, one draw.** The aptitude axis has six points, selected from one
+seeded pool of sixty candidates. A different pool seed would give a different
+ladder.
+
+**The denoising result rests on one mechanism,** evidenced by the sampling
+comparison above, on one set of models.
 
 ## Not yet done
 
 The economic model. Per the handoff, it waits until the learning relationship
-is established: that the AI improves with traces purchased, and that whose
-traces they are changes what they are worth.
+is established: that the AI improves as it is given more demonstrations, and
+that whose demonstrations they are changes how much they help.

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""The validation experiment: does the AI learn from bought traces, and does
-whose traces they are matter?
+"""The validation experiment: does the AI improve as it gets more
+demonstrations, and does whose demonstrations they are matter?
 
 For each worker, for each dataset size, for each training seed: train a fresh
-MLP on the first n purchased traces and evaluate it on a held-out set of jobs
-that no worker was ever paid for.  Datasets are nested in n, and the same
+MLP on the first n demonstrations and evaluate it on a held-out set of jobs
+that appear in no demonstration set.  Datasets are nested in n, and the same
 evaluation jobs are used everywhere, so differences across the grid are
 differences in the training data alone.
 
-    python scripts/run_curve.py --sizes 5 10 25 50 100 200 --train-seeds 3
+    .venv/bin/python scripts/run_curve.py --sizes 5 10 25 50 100 200 --train-seeds 3
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ def main() -> None:
     t_start = time.time()
     rows: list[dict] = []
 
-    # The floor: no purchased data at all.
+    # The floor: no training data at all.
     rnd = evaluate(RandomPolicy(), eval_seeds, n_jobs=args.jobs)
     rows.append({"kind": "baseline", "policy": "random", "n_demos": 0,
                  "train_seed": None, **rnd})
@@ -79,7 +79,7 @@ def main() -> None:
         demos, meta = load_demos(Path(args.demo_dir) / f"{w.name}.npz")
         for n in args.sizes:
             if n > len(demos):
-                print(f"  skipping n={n}: only {len(demos)} traces bought")
+                print(f"  skipping n={n}: only {len(demos)} demonstrations recorded")
                 continue
             subset = demos[:n]  # nested by construction
             pairs = sum(len(d.actions) for d in subset)
