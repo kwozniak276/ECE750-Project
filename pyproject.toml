@@ -1,14 +1,13 @@
 [project]
-name = "warehouse"
+name = "lander"
 version = "0.1.0"
+description = "LunarLander worker-trace purchasing experiment (ECE750)"
 requires-python = ">=3.10"
 dependencies = [
+    "gymnasium[box2d]>=1.0",
     "torch>=2.0",
     "numpy>=1.26",
-    "pandas>=2.0",
     "matplotlib>=3.8",
-    "pyyaml>=6.0",
-    "tqdm>=4.66",
 ]
 
 [project.optional-dependencies]
