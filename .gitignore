@@ -7,8 +7,8 @@ __pycache__/
 venv/
 
 # Experiment output: regenerate with the commands in README.md
-data/*.npz
-data/*.json
+data/**/*.npz
+data/**/*.json
 models/
 reports/*.png
 reports/*.json

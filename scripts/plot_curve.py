@@ -88,8 +88,9 @@ def plot_curve(data, cells, out_path):
     ):
         a.axhline(yval, color=TEXT_SECONDARY, linewidth=1.2, linestyle="--",
                   alpha=0.7, zorder=1)
-        a.annotate(text, xy=(sizes[0], yval), xytext=(0, 5),
-                   textcoords="offset points", fontsize=8, color=TEXT_SECONDARY)
+        a.annotate(text, xy=(sizes[-1], yval), xytext=(0, 5),
+                   textcoords="offset points", fontsize=8, color=TEXT_SECONDARY,
+                   ha="right")
 
     ax.set_xscale("log")
     ax.set_xticks(sizes, [str(s) for s in sizes])
@@ -106,17 +107,19 @@ def plot_curve(data, cells, out_path):
     ax2.set_title("Landings at or above reward 200")
     tidy(ax2)
 
-    handles, labels = ax.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=min(len(labels), 6),
-               bbox_to_anchor=(0.5, -0.07), title="trained on traces from (worker's own mean reward)",
-               title_fontsize=9)
     fig.suptitle("Behaviour cloning on LunarLander: AI performance against traces purchased",
                  fontsize=13, fontweight="semibold", color=TEXT_PRIMARY, x=0.02, ha="left")
-    fig.text(0.02, -0.005,
+    fig.tight_layout(rect=(0, 0.17, 1, 0.94))
+
+    handles, labels = ax.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=min(len(labels), 6),
+               bbox_to_anchor=(0.5, 0.055),
+               title="trained on traces from (worker's own mean reward)",
+               title_fontsize=9)
+    fig.text(0.02, 0.015,
              f"Dotted rule: the worker's own score on the same {data['config']['eval_seeds']} "
-             f"held-out jobs. Band: ±1 SEM over {data['config']['train_seeds']} training seeds.",
+             f"held-out jobs. Band: \u00b11 SEM over {data['config']['train_seeds']} training seeds.",
              fontsize=8, color=TEXT_SECONDARY, ha="left")
-    fig.tight_layout(rect=(0, 0.02, 1, 0.94))
     fig.savefig(out_path)
     plt.close(fig)
     print(f"wrote {out_path}")

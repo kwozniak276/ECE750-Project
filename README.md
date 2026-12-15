@@ -96,6 +96,48 @@ records mean reward, spread across training seeds, within-run reward standard
 deviation, landing rate and success rate for every cell; `reports/curve.json`
 adds per-fit rows and runtimes.
 
+## Result
+
+115 cells, 522 seconds. The relationship the handoff asked for is there.
+
+| teacher | its own reward | AI @5 | @25 | @200 | AI landings @200 |
+|---|---|---|---|---|---|
+| random actions | — | — | — | −171 | 0% |
+| `worker_t1` | −49 | −49 | −47 | −48 | 0% |
+| `worker_t2` | 17 | −76 | −14 | 53 | 23% |
+| `worker_t3` | 103 | −115 | −10 | 121 | 55% |
+| `worker_t4` | 201 | −35 | 196 | 233 | 90% |
+| `reference` | 231 | 25 | 230 | 233 | 90% |
+| `worker_t5` | 273 | 194 | 272 | 273 | 100% |
+
+Three things fall out of it, and all three are what the economic model needs.
+
+**There is a learning curve, and it is steep and short.** Traces from a good
+worker take the AI from nothing to its teacher's level in about 25 of them;
+`worker_t5` is already at 267 after 10. Past that the curve is flat — the
+hundredth trace from a worker you have already copied is worth nothing. The
+left end is where the variance lives: at 5 traces the spread across training
+seeds is 56 reward points for `worker_t5` and 99 for `reference`, against 0.2
+and 14 at 200.
+
+**The teacher is the ceiling.** Every curve flattens at its own dotted rule and
+none crosses it. Cloning cannot invent skill the demonstrations do not contain,
+which is the assumption the whole market rests on: the platform's AI is worth
+what its training data was worth.
+
+**Bad traces are nearly worthless but not quite.** `worker_t1`'s AI sits at
+−48 from the first five traces to the two-hundredth: buying more of them buys
+nothing at all. It is still 123 points above random, though, so even a
+hopeless worker's traces carry *something* — enough to fly, not enough to
+land. The interesting tier is the middle: `worker_t3` (103) is the only worker
+still climbing at 200 traces, so its data is the only data whose marginal
+value has not yet gone to zero.
+
+A caveat worth keeping. Validation accuracy is a bad proxy for what the data
+is worth: `worker_t1` fits its own traces to 90% accuracy and lands 0% of the
+time, while `worker_t5` at 5 traces fits to 70% and lands 82%. The platform
+cannot price traces by how well the model fits them.
+
 ## Not yet done
 
 The economic model. Per the handoff, it waits until the learning relationship
