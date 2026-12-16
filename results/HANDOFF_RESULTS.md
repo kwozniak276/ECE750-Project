@@ -3,7 +3,7 @@
 Written for an agent that did not run these experiments and will reshape the
 numbers into another format. It covers **what the results are results of** and
 **how to get at the data**. It deliberately does not document the full game
-rules; see `sandbox/plan/INTERFACE.md` and `src/labor/config.py` for those.
+rules; see `docs/INTERFACE.md` and `src/labor/config.py` for those.
 
 Everything below describes two folders: `results/seed1_converged1500/` and
 `results/seed1_shared/`. Those are the deliverable. Other folders in

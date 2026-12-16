@@ -28,17 +28,11 @@ build () {            # build <name> <ckpt-pattern> <run-glob> [modes...]
       --out "results/$name" --run-glob "$runs" || say "FAILED charts $name"
 }
 
-A=reports/archive/2026-12-15_seed1_separate_weights
-build seed1_separate "$A/%s_s1/ckpt_final.pt" "runs/{tag}_s1"
-build seed1_shared   "runs/%s_sh1/ckpt_final.pt" "runs/{tag}_sh1"
+# The two deliverable sweeps. seed1_separate (the 600-update build of the
+# same config as seed1_converged1500) was removed: its numbers were
+# superseded, and keeping it invited quoting a refuted result.
+build seed1_converged1500 "runs/%s_s1/ckpt_final.pt" "runs/{tag}_s1"
+build seed1_shared        "runs/%s_sh1/ckpt_final.pt" "runs/{tag}_sh1"
 
-# The convergence extension covers only these three scenarios -- the other
-# two were never extended, so naming them here would silently mix a
-# 600-update run into a 1500-update comparison.  That is the one mistake
-# this whole folder exists to avoid.
-build seed1_converged1500 "runs/%s_s1/ckpt_final.pt" "runs/{tag}_s1" \
-      NONE WAGE_STRIKE ROYALTY_POOL
 
-# Seed 2 is autopilot2 part 2; these are skipped until its checkpoints exist.
-build seed2_separate "runs/%s_s2/ckpt_final.pt" "runs/{tag}_s2"
 say "=== BUILD-RESULTS DONE ==="

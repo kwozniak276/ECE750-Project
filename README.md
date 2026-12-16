@@ -1,209 +1,187 @@
-# LunarLander — worker traces and the AI that learns from them
+# ECE750 — labour-replacing AI, a multi-agent study
 
-Task environment for the ECE750 worker/platform project. Scripted pilots of
-differing skill fly LunarLander, their flights are recorded as demonstrations,
-and an AI is trained on those demonstrations by behaviour cloning.
+A platform hires workers to fly LunarLander. Workers may also sell recordings
+of their own flights, which the platform uses to train an AI that then
+competes with them for the same work. Every agent is trained with
+independent PPO. Five variants differ only in what collective action the
+workers may take.
 
-No economic model is implemented yet. Nothing here is bought or sold; this
-stage only establishes what demonstrations are worth in performance terms.
-
-This replaces the warehouse-planning environment (kept in `../../archive/`),
-where a learned search heuristic never beat the hand-coded one.
+This file is the repo's only documentation: how it is laid out, how to run
+it, and how it works mechanically. Findings and interpretation live in
+`results/ANALYSIS.md`; a self-contained description of the result set for a
+reader who did not run it is in `results/HANDOFF_RESULTS.md`.
 
 ## Setup
 
     python3 -m venv .venv
     .venv/bin/pip install -e ".[dev]"
-    .venv/bin/python -m pytest tests -q
+    .venv/bin/python -m pytest -q          # 129 tests
 
-Rendering is off everywhere except `scripts/play.py`; everything runs on CPU.
+CPU only. Rendering is off everywhere except `scripts/play.py`.
 
-## Watch it fly
+Two sanity checks that need no checkpoint:
 
     .venv/bin/python scripts/play.py --worker reference --episodes 3
-    .venv/bin/python scripts/play.py --worker worker_t1          # a bad pilot
-    .venv/bin/python scripts/play.py --model models/worker_t5_n200_s0.pt
-    .venv/bin/python scripts/play.py --worker reference --video reports/ref.mp4
+    .venv/bin/python scripts/play_game.py --episodes 20
 
-## The experiment
+The first flies a scripted worker; the second plays the economic game under
+hand-coded policies, which is the baseline every learned policy is set
+beside.
+
+## Reproducing the results without retraining
+
+Ten checkpoints are kept in the repo (4.6 MB). They are all that is needed:
+
+    runs/<MODE>_s1/ckpt_final.pt     separate worker networks, update 1500
+    runs/<MODE>_sh1/ckpt_final.pt    one shared worker network, update 600
+
+where `<MODE>` is `NONE`, `DATA_STRIKE`, `COORDINATED_ENTRY`,
+`ROYALTY_POOL` or `WAGE_STRIKE`.
+
+Rebuild both result folders — charts, tables and per-turn traces — in about
+three minutes:
+
+    bash scripts/build_results.sh
+
+Or one scenario at a time:
+
+    # 500 deterministic episodes, seeds 10000-10499
+    .venv/bin/python scripts/eval_marl.py runs/NONE_s1/ckpt_final.pt \
+        --episodes 500 --procs 9 --json reports/sweep/eval_NONE_s1.json
+
+    # the same episodes, keeping every turn
+    .venv/bin/python scripts/trace_episodes.py runs/NONE_s1/ckpt_final.pt \
+        --tag NONE --episodes 500 --out results/seed1_converged1500/traces
+
+    # charts + tables from whatever traces are present
+    .venv/bin/python scripts/make_results.py \
+        --traces results/seed1_converged1500/traces \
+        --out results/seed1_converged1500 --run-glob 'runs/{tag}_s1'
+
+    # the pre-registered comparison table
+    .venv/bin/python scripts/compare_scenarios.py
+
+## Retraining from scratch
+
+Each scenario is one process; 1500 updates takes roughly half an hour on
+nine cores.
+
+    .venv/bin/python scripts/train_marl.py --run-dir runs/NONE_s1 \
+        --updates 1500 --procs 9 \
+        --game '{"platform_sees_membership": false, "royalty_options": [0.0]}'
+
+To continue an existing run, pass `--resume` **and repeat `--updates`** —
+omitting it on a resume truncates the run.
+
+A whole sweep:
+
+    SEEDS=1 UPDATES=1500 PROCS=9 bash scripts/run_sweep.sh
+    SHARED=1 bash scripts/run_sweep.sh          # shared worker network
+
+## Rebuilding the surrogate
+
+Only needed if the task or the worker ladder changes. The fitted artefacts
+(`reports/curve_knn.csv`, `reports/surrogate_knn.json`) are in the repo and
+are read at runtime by every experiment — **delete them and nothing runs.**
 
     .venv/bin/python scripts/calibrate_workers.py --candidates 60 --tiers 5
     .venv/bin/python scripts/collect_demos.py --n 200
-    .venv/bin/python scripts/run_curve.py --train-seeds 3 --save-models models
-    .venv/bin/python scripts/plot_curve.py
+    .venv/bin/python scripts/run_curve.py
+    .venv/bin/python scripts/calibrate_knn.py
+    .venv/bin/python scripts/fit_mixing_knn.py
 
-End to end this is well under an hour on one machine. Output lands in
-`data/` (workers and traces), `models/` and `reports/` (`curve.png`,
-`aptitude.png`, `curve.csv`, `curve.json`), all of it gitignored and
-reproducible from the commands above.
+## How it works
 
-## The pieces
+### The task layer — `src/lander/`
 
-**Environment** — Gymnasium's discrete `LunarLander-v3`. Eight state features,
-four actions, episode reward as the quality score. A *task* is one episode
-with randomized initial conditions, and the task seed fixes those conditions,
-so the same seed is the same job for every worker and every model.
+A worker is a scripted PID-style LunarLander controller: a fixed parameter
+vector plus a noise level, in `data/workers.json`. `workers.py` builds them,
+`rollout.py` flies them, `io.py` stores flights, `bc.py` clones a policy from
+a set of flights. A flight's economic value is its normalised return,
+`valuation`, roughly 0..1 for environment reward 100..300.
 
-**Workers** (`src/lander/workers.py`) — the reference controller from
-`gymnasium/envs/box2d/lunar_lander.py`, with its hard-coded constants lifted
-into `ControllerParams`. `BASE_PARAMS` reproduces it exactly, and a test
-asserts that action for action. A worker is a fixed perturbation of those
-coefficients plus a fixed sloppiness level (probability of a random action);
-its parameters never change across tasks, and no worker is trained.
+### The surrogate — `src/labor/envs/`
 
-**Aptitude** is measured, not assigned. `calibrate_workers.py` draws candidate
-workers by perturbing each coefficient by `exp(U(-0.6, 0.6))` — nothing in the
-draw aims at a skill level — runs every candidate over the same calibration
-jobs, and keeps a ladder spanning the measured range. A representative ladder:
+Flying thousands of landings inside every game turn is far too slow, so the
+behaviour-cloning learning curve was measured once offline and is replayed
+during experiments. `calibrated.py` holds a k-nearest-neighbour model over
+(dataset size, data composition) that returns the valuation a cloned policy
+would reach; `mixing.py` is the rule for combining neighbours. During a game
+no lander is ever flown — AI skill is interpolated from the measured curve.
 
-| worker | mean reward | landings |
-|---|---|---|
-| `worker_t1` | −39 | 2% |
-| `worker_t2` | 43 | 7% |
-| `worker_t3` | 120 | 52% |
-| `worker_t4` | 198 | 84% |
-| `worker_t5` | 277 | 100% |
-| `reference` | 262 | 93% |
+### The game — `src/labor/`
 
-**Two views of an episode** — a *work trace* is the full `(state, action)`
-sequence, and this is what behaviour cloning trains on. A *finished product*
-(`EpisodeResult.product`) is the terminal outcome and the quality score with
-the actions stripped out. Both come out of one rollout. The second is unused
-so far; it is the hook for the ordinary-versus-recording contract distinction
-when the economic model arrives.
+`game.py` is a phase-structured step function. One turn runs:
 
-**AI** (`src/lander/policy.py`, `src/lander/bc.py`) — an MLP, 8 → 64 → 64 → 4,
-ReLU, cross-entropy, Adam. Every pair in a demonstration is one supervised
-example, and the only label is the action the worker took: no optimal action
-is ever computed, because in the scenario this models nobody has one. Inputs
-are standardized with training-set statistics that travel with the model. A
-small validation split is held out and the best-validation weights are kept,
-which stops the five-trace models from being fitted into noise. At deployment
-the policy takes the argmax logit, so a deployed model is deterministic.
+    market -> execute -> submit -> prepare -> [membership] -> [collective] -> settle
 
-**Failed attempts are kept.** A demonstration set is whatever the worker
-produced, crashes included — which is most of what `worker_t1` produces. No
-filtering to successful flights.
+The platform posts a wage and may open a recordings contract; workers accept
+or refuse; accepted workers fly jobs; workers choose whether to submit a
+recording; the platform may retrain the AI; the collective phases run only in
+the four non-`NONE` modes; settlement pays everyone. `state.py` is the
+mutable state, `config.py` every economic constant, `actions.py` and
+`spaces.py` the action and observation layout, `observations.py` what each
+agent is shown, `policies.py` hand-coded baselines, `driver.py` the loop that
+plays whole episodes.
 
-## Seed hygiene
+Episodes end stochastically — `termination_prob = 0.02` per turn — giving a
+geometric length, mean about 49 turns.
 
-`src/lander/seeds.py` keeps three disjoint blocks: calibration `0…`,
-demonstrations `100000…`, evaluation `900000…`. Every model is scored on the
-same held-out evaluation jobs, and none of those jobs appears in any
-demonstration set.
-Datasets along the learning curve are nested by construction — the first 5
-traces are a prefix of the first 10 — and every worker is given the same jobs
-in the same order, so two workers' datasets are comparable job for job.
+### The learners — `src/marl/`
 
-## What the experiment varies
+`ppo.py` trains every agent with independent PPO: its own actor-critic, its
+own return, no central critic and no shared reward. `nets.py` is one trunk
+per agent with a separate action head per phase, and masks applied to logits
+so illegal actions cannot be sampled. `spec.py` derives each agent's spaces,
+`rollout.py` plays one episode and collects transitions, `vec.py` runs
+episode collection across processes, `evaluate.py` replays a frozen
+checkpoint.
 
-Workers (6) × demonstrations used (5, 10, 25, 50, 100, 200) × training seeds (3),
-each model evaluated on 100 held-out jobs, against two baselines: random
-actions, and each worker's own score on those same jobs. `reports/curve.csv`
-records mean reward, spread across training seeds, within-run reward standard
-deviation, landing rate and success rate for every cell; `reports/curve.json`
-adds per-fit rows and runtimes.
+Because episode length is geometric, returns are computed in `hazard`
+horizon mode, which is equivalent to discounting at `gamma = 1 - p` on a
+fixed horizon and much lower variance than treating each episode as
+episodic.
 
-## Result
+### Training and evaluation are separate
 
-115 cells, 522 seconds. The relationship the handoff asked for is there.
+Nothing in a result table is a training statistic. Training collects 64
+episodes per update with exploration on. Evaluation loads the frozen
+checkpoint and plays 500 fresh episodes with argmax actions, over seeds
+10000-10499 — the same seeds for every scenario, so differences are paired.
+Training, demonstration and evaluation seed blocks are disjoint.
 
-| worker | worker's own score | AI @5 | @25 | @200 | AI landings @200 |
-|---|---|---|---|---|---|
-| random actions | — | — | — | −180 | 0% |
-| `worker_t1` | −49 | −49 | −47 | −48 | 0% |
-| `worker_t2` | 17 | −76 | −14 | 53 | 23% |
-| `worker_t3` | 103 | −115 | −10 | 121 | 55% |
-| `worker_t4` | 201 | −35 | 196 | 233 | 90% |
-| `reference` | 231 | 25 | 230 | 233 | 90% |
-| `worker_t5` | 273 | 194 | 272 | 273 | 100% |
+## Layout
 
-### The learning curve is steep and short
+    src/lander/      LunarLander workers, flights, behaviour cloning
+    src/labor/       the economic game, its state, spaces and config
+    src/labor/envs/  the KNN surrogate that stands in for BC training
+    src/marl/        independent PPO, rollout collection, evaluation
+    scripts/         everything runnable; see the sections above
+    tests/           129 tests; invariants, not magnitudes
+    docs/            the frozen collective-action contract and the
+                     pre-registered evaluation criteria
+    data/            workers.json, the worker ladder
+    reports/         the fitted surrogate and per-scenario eval JSON
+    runs/            one directory per training run; ckpt_final.pt is kept
+    results/         the two result sets, plus ANALYSIS and HANDOFF
 
-Demonstrations from a good worker take the AI from nothing to its worker's
-level in about 25 of them, and `worker_t5` is already at 267 after 10. Past
-that the curve is flat: the hundredth demonstration from a worker the model has
-already learned to imitate adds nothing. The left end is where the variance
-lives — at 5 demonstrations the spread across training seeds is 56 reward
-points for `worker_t5` and 99 for `reference`, against 0.2 and 14 at 200.
+Regenerable and therefore not in the repo: `runs/*/metrics.jsonl`,
+`ckpt_latest.pt`, training logs, `models/`, `data/demos*/`, and
+`reports/archive/`. See `.gitignore`.
 
-### Whose demonstrations they are matters more than how many
+## Data formats
 
-`worker_t3` trained on 200 demonstrations reaches 121. `worker_t5` trained on
-10 reaches 267. Twenty times the data from a worse worker does not close the
-gap, because the information simply is not in it.
+`results/<sweep>/` holds three machine-readable files. `episode_stats.csv` is
+one row per evaluated episode. `training_curve.csv` is worker and platform
+return per training update. `traces/trace_<MODE>.json.gz` is every turn of
+every episode:
 
-### The AI inherits its worker's skill but not their carelessness
+```python
+import gzip, json
+d = json.load(gzip.open("results/seed1_converged1500/traces/trace_NONE.json.gz", "rt"))
+d["meta"]["roster"]                     # ['worker_t3','worker_t4','worker_t5','reference']
+[t["base_wage"] for t in d["episodes"][0]["trace"]]
+```
 
-This is the result that needed correcting, and it is the interesting one. A
-worker has two separate defects: badly tuned control coefficients, and
-sloppiness (a fixed probability of pressing a random button). The network
-cannot learn a coin flip, so it fits the controller underneath and silently
-discards the fumbles. The AI therefore converges on the worker's *noise-free*
-controller, which for a careless worker is better than the worker themselves:
-
-| worker | sloppiness | as observed | AI @200 | worker with noise removed |
-|---|---|---|---|---|
-| `worker_t1` | 0.083 | −49.0 | −48.0 | −44.6 |
-| `worker_t2` | 0.059 | 16.7 | 52.9 | 44.9 |
-| `worker_t3` | 0.028 | 103.5 | 120.9 | 151.1 |
-| `worker_t4` | 0.024 | 201.5 | 232.8 | 220.9 |
-| `reference` | 0.000 | 230.7 | 232.5 | 230.7 |
-| `worker_t5` | 0.018 | 272.7 | 272.8 | 272.5 |
-
-The AI tracks the right-hand column, not the left. `reference` has no
-sloppiness to remove and gains nothing; `worker_t1` is sloppy *and* badly
-tuned, so removing the sloppiness still leaves a bad controller.
-
-Replacing the deployment rule confirms the mechanism. Sampling from the softmax
-instead of taking the argmax reintroduces randomness and collapses the effect —
-`worker_t2`'s model falls from 61 to 12 and `worker_t4`'s from 233 to 200,
-both back to roughly their worker's observed score.
-
-Two forces decide whether a given AI lands above or below its worker. Removing
-sloppiness pushes it up; distribution shift pushes it down, because the model
-only ever saw states its worker visited and must guess once it drifts off that
-path. `worker_t3` shows the second force clearly: its noise-free controller is
-worth 151, but its AI only reaches 121.
-
-### Bad demonstrations are nearly worthless, but not worthless
-
-`worker_t1`'s AI sits at −48 from the first five demonstrations to the two
-hundredth. More of them changes nothing. It is still 130 points above random,
-though, so even a hopeless worker's demonstrations carry something — enough to
-fall in a controlled way, not enough to land.
-
-### Do not judge demonstrations by how well the model fits them
-
-`worker_t1`'s model reaches 90% agreement with its worker on held-out moments
-and lands 0% of the time. `worker_t5`'s model at 5 demonstrations reaches 70%
-agreement and lands 82% of the time. Fit quality and usefulness come apart
-badly, which matters for any later attempt to price demonstrations.
-
-## Known weaknesses
-
-**The task is easy.** Fixed start position, fixed landing pad, eight state
-features. That is why behaviour cloning works so readily here and why the
-warehouse environment it replaced did not.
-
-**Six workers, one draw.** The aptitude axis has six points, selected from one
-seeded pool of sixty candidates. A different pool seed would give a different
-ladder.
-
-**The denoising result rests on one mechanism,** evidenced by the sampling
-comparison above, on one set of models.
-
-## The economic game
-
-The learning relationship above is what the economic model was waiting on, and
-it now exists: `src/labor/` holds the machinery of the labor-replacing game —
-one platform, N workers, competitive recording contracts, and an AI trained on
-whatever gets sold. It is a gym-style multi-agent environment with the
-production task kept interchangeable, so the same rules run over a fast
-synthetic task or over the LunarLander setup documented above.
-
-    .venv/bin/python scripts/play_game.py --episodes 20
-    .venv/bin/python scripts/play_game.py --task lunar --trace --max-turns 20
-
-See `src/labor/README.md`. No economic policy is learned yet; the heuristics
-there are baselines.
+Per-worker arrays in a trace are in roster order. Full schema in
+`results/HANDOFF_RESULTS.md`.

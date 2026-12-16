@@ -69,3 +69,23 @@ runs/*/PLACEHOLDER.txt
 # (reports/curve_knn.csv, reports/surrogate_knn.json) IS tracked, and that is
 # what every experiment actually reads.
 data/demos_pool/
+
+# ---------------------------------------------------------------------------
+# Repo hygiene, 2026-12-15.
+# ---------------------------------------------------------------------------
+
+# Every README except the root one. The root README is the only prose kept
+# in the repo; module-level READMEs drifted out of date faster than they were
+# read. They stay on disk, they just do not ship.
+**/README.md
+!/README.md
+
+.pytest_cache/
+
+# Superseded snapshots. The live runs/*_s1 checkpoints at update 1500 are the
+# reproducible ones; this is the 600-update history, 80 MB.
+reports/archive/
+
+# Training console logs. The series anyone plots is exported to
+# results/<sweep>/training_curve.csv.
+runs/*.log
