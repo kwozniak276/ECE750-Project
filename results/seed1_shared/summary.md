@@ -1,4 +1,4 @@
-# Per-episode results — seed 1, separate worker networks
+# Per-episode results — seed 1, SHARED worker network
 
 500 deterministic episodes per scenario, seeds 10000-10499, paired on the same seeds. Every scenario at update 600.
 Each number is a mean over episodes; +- is one SEM.

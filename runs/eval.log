@@ -532,3 +532,181 @@ never-train/contract-chasing: who the recordings were bought from
   reference:   0.00 ( 0.0%) hired 100.0%
 
 wrote reports/sweep/eval_ROYALTY_POOL_s1.json
+policy                           platform_return  platform_discoun             turns  worker_return_to     surplus_split         mean_wage      ai_job_share      dataset_size  ai_mean_valuatio  contract_open_ra  mean_contract_lu  mean_contract_ro      retrain_rate
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+learned(argmax)                      12,062+-607     5.53e+03+-161         50.2+-2.3         155+-3.02   0.0241+-0.00168       27.6+-0.111    0.771+-0.00676       21.7+-0.291    0.661+-0.00883    0.203+-0.00638         37+-0.346              0+-0    0.338+-0.00992
+learned(sampled)                     11,981+-616     5.45e+03+-160        50.1+-2.33         178+-3.47   0.0282+-0.00179      28.1+-0.0618    0.771+-0.00658       21.7+-0.294    0.662+-0.00864    0.204+-0.00636         37+-0.342              0+-0    0.344+-0.00954
+greedy/myopic                        10,196+-511     4.88e+03+-137         48.5+-2.2         214+-8.62     0.0362+-0.002       20.8+-0.337     0.53+-0.00937         57.8+-1.8      0.59+-0.0123    0.282+-0.00618              0+-0              0+-0    0.245+-0.00446
+greedy/withholding                 7.45e+03+-348     3.76e+03+-102        48.5+-2.23         512+-24.9   0.0675+-0.00197       30.7+-0.145    0.251+-0.00472              0+-00.000486+-8.25e-05    0.151+-0.00656              0+-0              0+-0              0+-0
+greedy/contract-chasing            7.45e+03+-348     3.76e+03+-102        48.5+-2.23         512+-24.9   0.0675+-0.00197       30.7+-0.145    0.251+-0.00472              0+-00.000486+-8.25e-05    0.151+-0.00656              0+-0              0+-0              0+-0
+always-hire/myopic                 9.68e+03+-476     4.79e+03+-134        46.4+-2.06         209+-8.33     0.0365+-0.002       20.9+-0.334    0.522+-0.00927        57.1+-1.75     0.595+-0.0122    0.282+-0.00617              0+-0              0+-0    0.249+-0.00445
+always-hire/withholding            7.45e+03+-348     3.76e+03+-102        48.5+-2.23         512+-24.9   0.0675+-0.00197       30.7+-0.145    0.251+-0.00472              0+-00.000486+-8.25e-05    0.151+-0.00656              0+-0              0+-0              0+-0
+always-hire/contract-chasing       7.45e+03+-348     3.76e+03+-102        48.5+-2.23         512+-24.9   0.0675+-0.00197       30.7+-0.145    0.251+-0.00472              0+-00.000486+-8.25e-05    0.151+-0.00656              0+-0              0+-0              0+-0
+never-train/myopic                 7.45e+03+-348     3.76e+03+-102        48.5+-2.23         512+-24.9   0.0675+-0.00197       30.7+-0.145    0.251+-0.00472              0+-00.000486+-8.25e-05              0+-0              0+-0              0+-0              0+-0
+never-train/withholding            7.45e+03+-348     3.76e+03+-102        48.5+-2.23         512+-24.9   0.0675+-0.00197       30.7+-0.145    0.251+-0.00472              0+-00.000486+-8.25e-05              0+-0              0+-0              0+-0              0+-0
+never-train/contract-chasing       7.45e+03+-348     3.76e+03+-102        48.5+-2.23         512+-24.9   0.0675+-0.00197       30.7+-0.145    0.251+-0.00472              0+-00.000486+-8.25e-05              0+-0              0+-0              0+-0              0+-0
+
+learned(argmax): who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 34.6%
+  worker_t4:   0.00 ( 0.0%) hired  0.0%
+  worker_t5:  16.62 (74.3%) hired 61.2%
+  reference:   5.06 (25.7%) hired 30.7%
+  contracts opened: (q=10, L=50, r=0) x1488, (q=5, L=25, r=0) x1165, (q=5, L=50, r=0) x852
+
+learned(sampled): who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 42.5%
+  worker_t4:   0.00 ( 0.0%) hired  0.0%
+  worker_t5:  16.81 (75.3%) hired 63.3%
+  reference:   4.84 (24.7%) hired 30.3%
+  contracts opened: (q=10, L=50, r=0) x1490, (q=5, L=25, r=0) x1184, (q=5, L=50, r=0) x842, (q=3, L=50, r=0) x1, (q=3, L=0, r=0) x1, (q=10, L=100, r=0) x1
+
+greedy/myopic: who the recordings were bought from
+  worker_t3:   1.13 ( 1.9%) hired 49.9%
+  worker_t4:  13.90 (24.5%) hired 68.5%
+  worker_t5:  25.86 (43.8%) hired 97.8%
+  reference:  16.94 (29.8%) hired 80.9%
+  contracts opened: (q=3, L=0, r=0) x5087
+
+greedy/withholding: who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 100.0%
+  worker_t4:   0.00 ( 0.0%) hired 100.0%
+  worker_t5:   0.00 ( 0.0%) hired 100.0%
+  reference:   0.00 ( 0.0%) hired 100.0%
+  contracts opened: (q=3, L=0, r=0) x2652
+
+greedy/contract-chasing: who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 100.0%
+  worker_t4:   0.00 ( 0.0%) hired 100.0%
+  worker_t5:   0.00 ( 0.0%) hired 100.0%
+  reference:   0.00 ( 0.0%) hired 100.0%
+  contracts opened: (q=3, L=0, r=0) x2652
+
+always-hire/myopic: who the recordings were bought from
+  worker_t3:   1.13 ( 1.9%) hired 100.0%
+  worker_t4:  13.82 (24.6%) hired 100.0%
+  worker_t5:  25.04 (43.2%) hired 100.0%
+  reference:  17.15 (30.3%) hired 100.0%
+  contracts opened: (q=3, L=0, r=0) x4896
+
+always-hire/withholding: who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 100.0%
+  worker_t4:   0.00 ( 0.0%) hired 100.0%
+  worker_t5:   0.00 ( 0.0%) hired 100.0%
+  reference:   0.00 ( 0.0%) hired 100.0%
+  contracts opened: (q=3, L=0, r=0) x2652
+
+always-hire/contract-chasing: who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 100.0%
+  worker_t4:   0.00 ( 0.0%) hired 100.0%
+  worker_t5:   0.00 ( 0.0%) hired 100.0%
+  reference:   0.00 ( 0.0%) hired 100.0%
+  contracts opened: (q=3, L=0, r=0) x2652
+
+never-train/myopic: who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 100.0%
+  worker_t4:   0.00 ( 0.0%) hired 100.0%
+  worker_t5:   0.00 ( 0.0%) hired 100.0%
+  reference:   0.00 ( 0.0%) hired 100.0%
+
+never-train/withholding: who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 100.0%
+  worker_t4:   0.00 ( 0.0%) hired 100.0%
+  worker_t5:   0.00 ( 0.0%) hired 100.0%
+  reference:   0.00 ( 0.0%) hired 100.0%
+
+never-train/contract-chasing: who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 100.0%
+  worker_t4:   0.00 ( 0.0%) hired 100.0%
+  worker_t5:   0.00 ( 0.0%) hired 100.0%
+  reference:   0.00 ( 0.0%) hired 100.0%
+
+wrote reports/sweep/eval_DATA_STRIKE_s1.json
+policy                           platform_return  platform_discoun             turns  worker_return_to     surplus_split         mean_wage      ai_job_share      dataset_size  ai_mean_valuatio  contract_open_ra  mean_contract_lu  mean_contract_ro      retrain_rate
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+learned(argmax)                      11,242+-560      5.2e+03+-150        50.1+-2.29         239+-3.78   0.0445+-0.00197      28.8+-0.0729    0.773+-0.00668       18.2+-0.209     0.63+-0.00832    0.196+-0.00646       66.4+-0.654              0+-0     0.401+-0.0116
+learned(sampled)                     11,179+-556     5.13e+03+-151        50.3+-2.32         256+-4.64   0.0476+-0.00207      29.5+-0.0556    0.768+-0.00662       17.6+-0.231     0.621+-0.0087    0.196+-0.00647          66+-0.66              0+-0     0.398+-0.0115
+greedy/myopic                        10,196+-511     4.88e+03+-137         48.5+-2.2         214+-8.62     0.0362+-0.002       20.8+-0.337     0.53+-0.00937         57.8+-1.8      0.59+-0.0123    0.282+-0.00618              0+-0              0+-0    0.245+-0.00446
+greedy/withholding                 7.45e+03+-348     3.76e+03+-102        48.5+-2.23         512+-24.9   0.0675+-0.00197       30.7+-0.145    0.251+-0.00472              0+-00.000486+-8.25e-05    0.151+-0.00656              0+-0              0+-0              0+-0
+greedy/contract-chasing            7.45e+03+-348     3.76e+03+-102        48.5+-2.23         512+-24.9   0.0675+-0.00197       30.7+-0.145    0.251+-0.00472              0+-00.000486+-8.25e-05    0.151+-0.00656              0+-0              0+-0              0+-0
+always-hire/myopic                 9.68e+03+-476     4.79e+03+-134        46.4+-2.06         209+-8.33     0.0365+-0.002       20.9+-0.334    0.522+-0.00927        57.1+-1.75     0.595+-0.0122    0.282+-0.00617              0+-0              0+-0    0.249+-0.00445
+always-hire/withholding            7.45e+03+-348     3.76e+03+-102        48.5+-2.23         512+-24.9   0.0675+-0.00197       30.7+-0.145    0.251+-0.00472              0+-00.000486+-8.25e-05    0.151+-0.00656              0+-0              0+-0              0+-0
+always-hire/contract-chasing       7.45e+03+-348     3.76e+03+-102        48.5+-2.23         512+-24.9   0.0675+-0.00197       30.7+-0.145    0.251+-0.00472              0+-00.000486+-8.25e-05    0.151+-0.00656              0+-0              0+-0              0+-0
+never-train/myopic                 7.45e+03+-348     3.76e+03+-102        48.5+-2.23         512+-24.9   0.0675+-0.00197       30.7+-0.145    0.251+-0.00472              0+-00.000486+-8.25e-05              0+-0              0+-0              0+-0              0+-0
+never-train/withholding            7.45e+03+-348     3.76e+03+-102        48.5+-2.23         512+-24.9   0.0675+-0.00197       30.7+-0.145    0.251+-0.00472              0+-00.000486+-8.25e-05              0+-0              0+-0              0+-0              0+-0
+never-train/contract-chasing       7.45e+03+-348     3.76e+03+-102        48.5+-2.23         512+-24.9   0.0675+-0.00197       30.7+-0.145    0.251+-0.00472              0+-00.000486+-8.25e-05              0+-0              0+-0              0+-0              0+-0
+
+learned(argmax): who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 21.3%
+  worker_t4:   0.00 ( 0.0%) hired  0.0%
+  worker_t5:  13.07 (70.4%) hired 60.1%
+  reference:   5.12 (29.6%) hired 30.8%
+  contracts opened: (q=10, L=100, r=0) x1762, (q=5, L=50, r=0) x1590
+
+learned(sampled): who the recordings were bought from
+  worker_t3:   0.01 ( 0.0%) hired 48.1%
+  worker_t4:   0.00 ( 0.0%) hired  0.1%
+  worker_t5:  12.92 (72.8%) hired 65.2%
+  reference:   4.63 (27.2%) hired 32.6%
+  contracts opened: (q=10, L=100, r=0) x1729, (q=5, L=50, r=0) x1594, (q=5, L=100, r=0) x12, (q=10, L=200, r=0) x3, (q=10, L=50, r=0) x2, (q=10, L=0, r=0) x2, (q=3, L=25, r=0) x2, (q=10, L=25, r=0) x2
+
+greedy/myopic: who the recordings were bought from
+  worker_t3:   1.13 ( 1.9%) hired 49.9%
+  worker_t4:  13.90 (24.5%) hired 68.5%
+  worker_t5:  25.86 (43.8%) hired 97.8%
+  reference:  16.94 (29.8%) hired 80.9%
+  contracts opened: (q=3, L=0, r=0) x5087
+
+greedy/withholding: who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 100.0%
+  worker_t4:   0.00 ( 0.0%) hired 100.0%
+  worker_t5:   0.00 ( 0.0%) hired 100.0%
+  reference:   0.00 ( 0.0%) hired 100.0%
+  contracts opened: (q=3, L=0, r=0) x2652
+
+greedy/contract-chasing: who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 100.0%
+  worker_t4:   0.00 ( 0.0%) hired 100.0%
+  worker_t5:   0.00 ( 0.0%) hired 100.0%
+  reference:   0.00 ( 0.0%) hired 100.0%
+  contracts opened: (q=3, L=0, r=0) x2652
+
+always-hire/myopic: who the recordings were bought from
+  worker_t3:   1.13 ( 1.9%) hired 100.0%
+  worker_t4:  13.82 (24.6%) hired 100.0%
+  worker_t5:  25.04 (43.2%) hired 100.0%
+  reference:  17.15 (30.3%) hired 100.0%
+  contracts opened: (q=3, L=0, r=0) x4896
+
+always-hire/withholding: who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 100.0%
+  worker_t4:   0.00 ( 0.0%) hired 100.0%
+  worker_t5:   0.00 ( 0.0%) hired 100.0%
+  reference:   0.00 ( 0.0%) hired 100.0%
+  contracts opened: (q=3, L=0, r=0) x2652
+
+always-hire/contract-chasing: who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 100.0%
+  worker_t4:   0.00 ( 0.0%) hired 100.0%
+  worker_t5:   0.00 ( 0.0%) hired 100.0%
+  reference:   0.00 ( 0.0%) hired 100.0%
+  contracts opened: (q=3, L=0, r=0) x2652
+
+never-train/myopic: who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 100.0%
+  worker_t4:   0.00 ( 0.0%) hired 100.0%
+  worker_t5:   0.00 ( 0.0%) hired 100.0%
+  reference:   0.00 ( 0.0%) hired 100.0%
+
+never-train/withholding: who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 100.0%
+  worker_t4:   0.00 ( 0.0%) hired 100.0%
+  worker_t5:   0.00 ( 0.0%) hired 100.0%
+  reference:   0.00 ( 0.0%) hired 100.0%
+
+never-train/contract-chasing: who the recordings were bought from
+  worker_t3:   0.00 ( 0.0%) hired 100.0%
+  worker_t4:   0.00 ( 0.0%) hired 100.0%
+  worker_t5:   0.00 ( 0.0%) hired 100.0%
+  reference:   0.00 ( 0.0%) hired 100.0%
+
+wrote reports/sweep/eval_COORDINATED_ENTRY_s1.json

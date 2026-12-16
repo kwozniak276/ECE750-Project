@@ -445,7 +445,10 @@ def write_tables(rows, runs, out, roster):
             return float(v[0]), float("nan")
         return v.mean(), v.std(ddof=1) / np.sqrt(len(v))
 
-    lines = ["# Per-episode results — seed 1, separate worker networks",
+    m0 = runs[list(runs)[0]]["meta"]
+    kind = ("SHARED worker network" if m0.get("share_worker_params")
+            else "separate worker networks")
+    lines = [f"# Per-episode results — seed {m0.get('seed')}, {kind}",
              "",
              _update_line(runs),
              "Each number is a mean over episodes; +- is one SEM.", "",

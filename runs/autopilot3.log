@@ -1,2 +1,69 @@
 [2026-12-15 21:06:07] === autopilot3 start (pid 2578449) ===
 [2026-12-15 21:06:09] extend DATA_STRIKE_s1: 600 -> 1500 updates
+[2026-12-15 21:39:03] extended DATA_STRIKE_s1 to 1500
+[2026-12-15 21:39:29] re-evaluated DATA_STRIKE_s1 at 1500
+[2026-12-15 21:39:30] extend COORDINATED_ENTRY_s1: 600 -> 1500 updates
+[2026-12-15 22:11:36] extended COORDINATED_ENTRY_s1 to 1500
+[2026-12-15 22:12:02] re-evaluated COORDINATED_ENTRY_s1 at 1500
+[2026-12-15 22:12:10] traced DATA_STRIKE at 1500
+[2026-12-15 22:12:18] traced COORDINATED_ENTRY at 1500
+[2026-12-15 22:12:27] rebuilt seed1_converged1500
+[2026-12-15 22:12:27] === autopilot3 complete ===
+00/traces/trace_COORDINATED_ENTRY.json.gz
+5 scenarios, 2500 episodes
+charts -> results/seed1_converged1500/charts: 16
+   01_escape_route.png
+   02_worker_return.png
+   03_surplus_split.png
+   04_worker_return_dist.png
+   05_episode_length.png
+   06_automation_turn.png
+   07_per_worker_return.png
+   08_hire_rate.png
+   09_membership.png
+   10_balances.png
+   11_dataset_size.png
+   12_wage_vs_return.png
+   13_join_rate.png
+   14_jobs_composition.png
+   15_training_worker_return.png
+   16_training_platform_return.png
+tables -> results/seed1_converged1500/summary.md, results/seed1_converged1500/episode_stats.csv
+========================================================================================================
+separate worker networks, seed 1 — deterministic evaluation, 500 episodes, shared seeds
+========================================================================================================
+scenario                  workers        vs NONE    split    platform    AI%   data  purity
+NONE                    275.3+-4.0                     0.070       10245  78.5%   12.1   1.000
+DATA_STRIKE             155.4+-3.0       -119.9 ***    0.024       12062  77.1%   21.7   0.743
+COORDINATED_ENTRY       239.0+-3.8        -36.3 ***    0.044       11242  77.3%   18.2   0.704
+ROYALTY_POOL            129.7+-1.9       -145.7 ***    0.029       10772  79.0%   17.4   0.538
+WAGE_STRIKE             267.4+-4.7         -7.9  ns    0.043       11771  75.8%   22.4   0.662
+
+scenario                 t3 ret     t4 ret     t5 ret    ref ret     t3 join   t4 join   t5 join  ref join
+NONE                        0.0        0.0      243.0       32.4         nan       nan       nan       nan
+DATA_STRIKE                 0.0        0.0      145.3       10.1        1.00      0.06      0.42      0.42
+COORDINATED_ENTRY           0.0        0.0      209.3       29.7        0.26      0.22      0.40      0.15
+ROYALTY_POOL                0.0        0.0       93.8       35.9        0.52      0.53      0.81      0.97
+WAGE_STRIKE                 0.0        0.0      248.2       19.2        0.42      0.72      0.63      0.10
+
+*** = differs from NONE by more than 3 SEM (the pre-registered bar), * = 2 SEM, ns = not significant
+
+========================================================================================================
+SHARED worker network, seed 1 — deterministic evaluation, 500 episodes, shared seeds
+========================================================================================================
+scenario                  workers        vs NONE    split    platform    AI%   data  purity
+NONE                    172.9+-3.0                     0.052       10139  85.6%   12.5   1.000
+DATA_STRIKE             182.2+-3.0         +9.4   *    0.046       11177  81.6%   18.2   0.915
+COORDINATED_ENTRY       215.1+-4.0        +42.2 ***    0.053       11254  81.9%   18.3   1.000
+ROYALTY_POOL            219.3+-3.6        +46.4 ***    0.073        9978  85.6%   12.4   1.000
+WAGE_STRIKE             162.6+-2.3        -10.2   *    0.040        9997  77.3%   18.6   0.696
+
+scenario                 t3 ret     t4 ret     t5 ret    ref ret     t3 join   t4 join   t5 join  ref join
+NONE                        0.0        0.0      172.9        0.0         nan       nan       nan       nan
+DATA_STRIKE                 0.0        0.0      173.2        9.1        0.55      0.70      1.00      1.00
+COORDINATED_ENTRY           0.0        0.0      214.8        0.2        0.98      0.91      0.92      0.91
+ROYALTY_POOL                0.0        0.0      216.9        2.4        0.00      0.56      0.90      0.93
+WAGE_STRIKE                 0.0        0.0      129.9       32.7        0.96      0.05      0.02      0.01
+
+*** = differs from NONE by more than 3 SEM (the pre-registered bar), * = 2 SEM, ns = not significant
+

@@ -110,6 +110,7 @@ whenever they are compared:
 | worker networks | **separate** (one policy per worker) | **shared** (one policy, all four) |
 | training updates | **1500** | **600** |
 | scenarios | all 5 | all 5 |
+| status | **complete** | complete |
 | evaluation | 500 episodes, seeds 10000-10499, deterministic | same |
 
 Separate networks are the primary parameterisation. Sharing forces all four
@@ -121,36 +122,52 @@ the control got worse, not because the mechanism helped.
 
 ## 6. What the results say
 
-Converged, separate networks, update 1500:
+`seed1_converged1500`, all five scenarios at update 1500:
 
-| scenario | worker return | vs NONE |
-|---|---|---|
-| NONE | 275.3 +- 4.0 | — |
-| WAGE_STRIKE | 267.4 +- 4.7 | -7.9 (1.3 SEM, **not significant**) |
-| ROYALTY_POOL | 129.7 +- 1.9 | -145.7 (32.9 SEM) |
-| DATA_STRIKE, COORDINATED_ENTRY | *extensions in flight* | — |
+| scenario | worker return | vs NONE | significance |
+|---|---|---|---|
+| NONE | 275.3 +- 4.0 | — | — |
+| WAGE_STRIKE | 267.4 +- 4.7 | -7.9 | 1.3 SEM — **not significant** |
+| COORDINATED_ENTRY | 239.0 +- 3.8 | -36.3 | 6.6 SEM |
+| DATA_STRIKE | 155.4 +- 3.0 | -119.9 | 24.0 SEM |
+| ROYALTY_POOL | 129.7 +- 1.9 | -145.7 | 32.9 SEM |
 
-Three things an agent reshaping this data must not get wrong:
+**No mechanism beats `NONE`.** But not all are significantly worse: the wage
+strike ties the baseline. The structure is a split between withholding
+*labour* (wage strike, coordinated entry — small losses) and withholding
+*data* (data strike, royalty pool — severe losses).
 
-1. **Training length changes conclusions in both directions.** At 600
-   updates `WAGE_STRIKE` was -61.8 and clearly significant; at 1500 the gap
-   is -7.9 and not significant. `ROYALTY_POOL` moved the other way
-   (163.7 -> 129.7). Never quote a 600-update number as the result, and never
-   mix update counts within one comparison.
-2. **"Worker return" is net utility, not pay.** It is wage x valuation minus
-   the worker's cost of effort (20 per job), summed over all four workers and
-   all turns of an episode.
+A full chart-by-chart reading of both folders is in **`results/ANALYSIS.md`**.
+Read it before reshaping anything; it lists which claims the data supports
+and which earlier claims it refutes.
+
+Five things an agent working with this data must not get wrong:
+
+1. **Training length changes conclusions, including their sign.** At 600
+   updates `WAGE_STRIKE` was -61.8 and clearly significant; at 1500 it is
+   -7.9 and not significant. `DATA_STRIKE` and `ROYALTY_POOL` moved the other
+   way. Never quote a 600-update number as the result, and never mix update
+   counts inside one comparison.
+2. **"Worker return" is net utility, not pay** — wage x valuation minus the
+   worker's cost of effort (20 per job), summed over four workers and all
+   turns.
 3. **"Surplus" is value created, not money moved.** Wages, lump sums and
-   royalties cancel when platform and worker payoffs are added, so surplus is
-   revenue minus real production cost. `surplus_split` is the workers' share
-   of it — about 0.078 under NONE as a mean of per-episode ratios, or 0.024
-   as a ratio of pooled totals. These differ 3x; say which one you mean.
+   royalties cancel when platform and worker payoffs are summed, so surplus is
+   revenue minus real production cost. `surplus_split` is the workers' share:
+   0.070 under NONE as a mean of per-episode ratios, 0.024 as a ratio of
+   pooled totals. These differ 3x — say which one you mean.
+4. **Aggregate worker return is one agent.** `worker_t3` and `worker_t4` are
+   never hired in any scenario (hire rate 0.00). `worker_t5` earns most of
+   every total.
+5. **The two folders disagree about which mechanism is best**, and the
+   shared-weight folder is not an independent confirmation. See section 5.
 
 The mechanism behind the negative result: at `min_wage = 0` the platform
-answers collective pressure by **lowering the wage**, not by firing anyone.
-Workers organise successfully — `DATA_STRIKE` holds all four members for
-essentially the whole episode — and it does not help, because withholding
-cannot stop a price cut.
+answers collective pressure by adjusting the wage rather than by firing.
+Workers organise successfully — participation is high — and it does not help.
+Data withholding is actively self-defeating: `DATA_STRIKE` ends with a
+*larger* training set (21.7 records vs the baseline's 12.1) and a *better* AI
+(valuation 0.73 vs 0.64) than doing nothing.
 
 ## 7. Getting the data — all charts are reproducible
 
@@ -214,15 +231,22 @@ folder — `training_curve.csv` exists so that is not required.
 
 ## 8. Known caveats to carry forward
 
-- **One seed.** Every number here is seed 1. A seed-2 replication was started
-  and deliberately stopped. Training-seed variance is unmeasured and is
-  likely larger than the SEMs shown.
+- **One seed.** Every number is seed 1. A seed-2 replication was started and
+  deliberately stopped. Training-seed variance is unmeasured and is plausibly
+  larger than the SEMs quoted.
 - **The converged runs are `--resume` continuations** of the 600-update runs,
   not independent re-runs, so the two are correlated.
-- `seed1_shared` is at 600 updates and is therefore **not converged**; its
-  comparison with `seed1_converged1500` confounds weight sharing with
-  training length.
+- `seed1_shared` is at 600 updates and is **not converged**, so comparing the
+  folders confounds weight sharing with training length. Since training
+  length has been shown to flip signs here, that confound is not cosmetic.
 - `min_wage = 0` throughout. The planned `min_wage = 27` experiment, which
-  closes the price-cut escape route, has **not been run**.
-- `worker_t3` and `worker_t4` are never hired in any scenario (hire rate
-  0.00). Effectively a two-worker labour market.
+  closes the price-cut escape route, has **not been run**. It is the single
+  most valuable remaining experiment.
+- `worker_t3` and `worker_t4` are never hired in any scenario. Effectively a
+  two-worker labour market.
+- **Claims from the 600-update data that are now refuted** — do not carry
+  these forward: that every mechanism is significantly worse than the
+  baseline; that the wage strike delays automation (at convergence it
+  automates *sooner*, 24.8 vs 44.7); that the wage strike is the only
+  mechanism costing the platform (it earns the platform more, 11,771 vs
+  10,245); that the platform cuts the wage to zero (true at 600, not at 1500).
