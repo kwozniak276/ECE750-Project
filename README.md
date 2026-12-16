@@ -193,8 +193,17 @@ ladder.
 **The denoising result rests on one mechanism,** evidenced by the sampling
 comparison above, on one set of models.
 
-## Not yet done
+## The economic game
 
-The economic model. Per the handoff, it waits until the learning relationship
-is established: that the AI improves as it is given more demonstrations, and
-that whose demonstrations they are changes how much they help.
+The learning relationship above is what the economic model was waiting on, and
+it now exists: `src/labor/` holds the machinery of the labor-replacing game —
+one platform, N workers, competitive recording contracts, and an AI trained on
+whatever gets sold. It is a gym-style multi-agent environment with the
+production task kept interchangeable, so the same rules run over a fast
+synthetic task or over the LunarLander setup documented above.
+
+    .venv/bin/python scripts/play_game.py --episodes 20
+    .venv/bin/python scripts/play_game.py --task lunar --trace --max-turns 20
+
+See `src/labor/README.md`. No economic policy is learned yet; the heuristics
+there are baselines.

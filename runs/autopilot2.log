@@ -1,0 +1,195 @@
+[2026-12-15 19:16:56] === phase 2 start (pid 2248320) ===
+[2026-12-15 19:16:56] --- part 1: convergence, 600 -> 1500 updates ---
+[2026-12-15 19:16:57] extend NONE_s1: 600 -> 1500 updates
+[2026-12-15 19:43:51] extended NONE_s1 to 1500
+[2026-12-15 19:44:16] re-evaluated NONE_s1 at 1500
+========================================================================================================
+separate worker networks, seed 1 — deterministic evaluation, 500 episodes, shared seeds
+========================================================================================================
+scenario                  workers        vs NONE    split    platform    AI%   data  purity
+NONE                    275.3+-4.0                     0.070       10245  78.5%   12.1   1.000
+DATA_STRIKE             177.8+-2.5        -97.5 ***    0.039       10607  78.4%   16.8   0.564
+COORDINATED_ENTRY       207.6+-4.3        -67.7 ***    0.046       10960  83.6%   16.4   0.998
+ROYALTY_POOL            163.7+-2.4       -111.6 ***    0.037       10404  79.1%   16.9   0.545
+WAGE_STRIKE             179.0+-4.1        -96.3 ***    0.044        8398  83.2%   17.8   0.998
+
+scenario                 t3 ret     t4 ret     t5 ret    ref ret     t3 join   t4 join   t5 join  ref join
+NONE                        0.0        0.0      243.0       32.4         nan       nan       nan       nan
+DATA_STRIKE                 0.0        0.0      139.0       38.8        1.00      0.47      0.51      0.99
+COORDINATED_ENTRY          -1.4        0.9      205.4        2.6        0.38      0.39      0.27      1.00
+ROYALTY_POOL               -0.4        0.4      122.6       41.2        0.48      1.00      1.00      0.87
+WAGE_STRIKE                 0.0        0.0        0.0      179.0        0.92      0.10      0.67      0.06
+
+*** = differs from NONE by more than 3 SEM (the pre-registered bar), * = 2 SEM, ns = not significant
+
+========================================================================================================
+SHARED worker network, seed 1 — deterministic evaluation, 500 episodes, shared seeds
+========================================================================================================
+scenario                  workers        vs NONE    split    platform    AI%   data  purity
+NONE                    172.9+-3.0                     0.052       10139  85.6%   12.5   1.000
+DATA_STRIKE             182.2+-3.0         +9.4   *    0.046       11177  81.6%   18.2   0.915
+COORDINATED_ENTRY       215.1+-4.0        +42.2 ***    0.053       11254  81.9%   18.3   1.000
+ROYALTY_POOL            219.3+-3.6        +46.4 ***    0.073        9978  85.6%   12.4   1.000
+WAGE_STRIKE             162.6+-2.3        -10.2   *    0.040        9997  77.3%   18.6   0.696
+
+scenario                 t3 ret     t4 ret     t5 ret    ref ret     t3 join   t4 join   t5 join  ref join
+NONE                        0.0        0.0      172.9        0.0         nan       nan       nan       nan
+DATA_STRIKE                 0.0        0.0      173.2        9.1        0.55      0.70      1.00      1.00
+COORDINATED_ENTRY           0.0        0.0      214.8        0.2        0.98      0.91      0.92      0.91
+ROYALTY_POOL                0.0        0.0      216.9        2.4        0.00      0.56      0.90      0.93
+WAGE_STRIKE                 0.0        0.0      129.9       32.7        0.96      0.05      0.02      0.01
+
+*** = differs from NONE by more than 3 SEM (the pre-registered bar), * = 2 SEM, ns = not significant
+
+[2026-12-15 19:44:17] extend WAGE_STRIKE_s1: 600 -> 1500 updates
+[2026-12-15 20:36:46] extended WAGE_STRIKE_s1 to 1500
+[2026-12-15 20:37:36] re-evaluated WAGE_STRIKE_s1 at 1500
+========================================================================================================
+separate worker networks, seed 1 — deterministic evaluation, 500 episodes, shared seeds
+========================================================================================================
+scenario                  workers        vs NONE    split    platform    AI%   data  purity
+NONE                    275.3+-4.0                     0.070       10245  78.5%   12.1   1.000
+DATA_STRIKE             177.8+-2.5        -97.5 ***    0.039       10607  78.4%   16.8   0.564
+COORDINATED_ENTRY       207.6+-4.3        -67.7 ***    0.046       10960  83.6%   16.4   0.998
+ROYALTY_POOL            163.7+-2.4       -111.6 ***    0.037       10404  79.1%   16.9   0.545
+WAGE_STRIKE             267.4+-4.7         -7.9  ns    0.043       11771  75.8%   22.4   0.662
+
+scenario                 t3 ret     t4 ret     t5 ret    ref ret     t3 join   t4 join   t5 join  ref join
+NONE                        0.0        0.0      243.0       32.4         nan       nan       nan       nan
+DATA_STRIKE                 0.0        0.0      139.0       38.8        1.00      0.47      0.51      0.99
+COORDINATED_ENTRY          -1.4        0.9      205.4        2.6        0.38      0.39      0.27      1.00
+ROYALTY_POOL               -0.4        0.4      122.6       41.2        0.48      1.00      1.00      0.87
+WAGE_STRIKE                 0.0        0.0      248.2       19.2        0.42      0.72      0.63      0.10
+
+*** = differs from NONE by more than 3 SEM (the pre-registered bar), * = 2 SEM, ns = not significant
+
+========================================================================================================
+SHARED worker network, seed 1 — deterministic evaluation, 500 episodes, shared seeds
+========================================================================================================
+scenario                  workers        vs NONE    split    platform    AI%   data  purity
+NONE                    172.9+-3.0                     0.052       10139  85.6%   12.5   1.000
+DATA_STRIKE             182.2+-3.0         +9.4   *    0.046       11177  81.6%   18.2   0.915
+COORDINATED_ENTRY       215.1+-4.0        +42.2 ***    0.053       11254  81.9%   18.3   1.000
+ROYALTY_POOL            219.3+-3.6        +46.4 ***    0.073        9978  85.6%   12.4   1.000
+WAGE_STRIKE             162.6+-2.3        -10.2   *    0.040        9997  77.3%   18.6   0.696
+
+scenario                 t3 ret     t4 ret     t5 ret    ref ret     t3 join   t4 join   t5 join  ref join
+NONE                        0.0        0.0      172.9        0.0         nan       nan       nan       nan
+DATA_STRIKE                 0.0        0.0      173.2        9.1        0.55      0.70      1.00      1.00
+COORDINATED_ENTRY           0.0        0.0      214.8        0.2        0.98      0.91      0.92      0.91
+ROYALTY_POOL                0.0        0.0      216.9        2.4        0.00      0.56      0.90      0.93
+WAGE_STRIKE                 0.0        0.0      129.9       32.7        0.96      0.05      0.02      0.01
+
+*** = differs from NONE by more than 3 SEM (the pre-registered bar), * = 2 SEM, ns = not significant
+
+[2026-12-15 20:37:38] extend ROYALTY_POOL_s1: 600 -> 1500 updates
+[2026-12-15 21:04:41] extended ROYALTY_POOL_s1 to 1500
+[2026-12-15 21:05:01] re-evaluated ROYALTY_POOL_s1 at 1500
+========================================================================================================
+separate worker networks, seed 1 — deterministic evaluation, 500 episodes, shared seeds
+========================================================================================================
+scenario                  workers        vs NONE    split    platform    AI%   data  purity
+NONE                    275.3+-4.0                     0.070       10245  78.5%   12.1   1.000
+DATA_STRIKE             177.8+-2.5        -97.5 ***    0.039       10607  78.4%   16.8   0.564
+COORDINATED_ENTRY       207.6+-4.3        -67.7 ***    0.046       10960  83.6%   16.4   0.998
+ROYALTY_POOL            129.7+-1.9       -145.7 ***    0.029       10772  79.0%   17.4   0.538
+WAGE_STRIKE             267.4+-4.7         -7.9  ns    0.043       11771  75.8%   22.4   0.662
+
+scenario                 t3 ret     t4 ret     t5 ret    ref ret     t3 join   t4 join   t5 join  ref join
+NONE                        0.0        0.0      243.0       32.4         nan       nan       nan       nan
+DATA_STRIKE                 0.0        0.0      139.0       38.8        1.00      0.47      0.51      0.99
+COORDINATED_ENTRY          -1.4        0.9      205.4        2.6        0.38      0.39      0.27      1.00
+ROYALTY_POOL                0.0        0.0       93.8       35.9        0.52      0.53      0.81      0.97
+WAGE_STRIKE                 0.0        0.0      248.2       19.2        0.42      0.72      0.63      0.10
+
+*** = differs from NONE by more than 3 SEM (the pre-registered bar), * = 2 SEM, ns = not significant
+
+========================================================================================================
+SHARED worker network, seed 1 — deterministic evaluation, 500 episodes, shared seeds
+========================================================================================================
+scenario                  workers        vs NONE    split    platform    AI%   data  purity
+NONE                    172.9+-3.0                     0.052       10139  85.6%   12.5   1.000
+DATA_STRIKE             182.2+-3.0         +9.4   *    0.046       11177  81.6%   18.2   0.915
+COORDINATED_ENTRY       215.1+-4.0        +42.2 ***    0.053       11254  81.9%   18.3   1.000
+ROYALTY_POOL            219.3+-3.6        +46.4 ***    0.073        9978  85.6%   12.4   1.000
+WAGE_STRIKE             162.6+-2.3        -10.2   *    0.040        9997  77.3%   18.6   0.696
+
+scenario                 t3 ret     t4 ret     t5 ret    ref ret     t3 join   t4 join   t5 join  ref join
+NONE                        0.0        0.0      172.9        0.0         nan       nan       nan       nan
+DATA_STRIKE                 0.0        0.0      173.2        9.1        0.55      0.70      1.00      1.00
+COORDINATED_ENTRY           0.0        0.0      214.8        0.2        0.98      0.91      0.92      0.91
+ROYALTY_POOL                0.0        0.0      216.9        2.4        0.00      0.56      0.90      0.93
+WAGE_STRIKE                 0.0        0.0      129.9       32.7        0.96      0.05      0.02      0.01
+
+*** = differs from NONE by more than 3 SEM (the pre-registered bar), * = 2 SEM, ns = not significant
+
+============================================================================================================
+SWEEP HEALTH
+============================================================================================================
+run                          upd   ep/s   plat ret   wkr ret   split  ev(plat)    verdict
+COORDINATED_ENTRY_s1         600   18.6      31524     324.6   0.010    0.67      watch
+                             ! worker_2: entropy collapsed 0.64 -> 0.03 (policy went deterministic)
+COORDINATED_ENTRY_sh1        600    0.0      32320     294.1   0.009    0.65  DIVERGING
+                             ! worker_0: explained variance -1.02 < 0.30 (critic not learning)
+DATA_STRIKE_s1               600   18.6      28547     223.2   0.008    0.57      watch
+                             ! worker_0: entropy collapsed 0.64 -> 0.00 (policy went deterministic)
+DATA_STRIKE_sh1              600   12.3      31942     253.5   0.008    0.71      watch
+                             ! worker_3: entropy collapsed 0.63 -> 0.03 (policy went deterministic)
+NONE_s1                     1500   39.7      28807     429.4   0.015    0.52      watch
+                             ! worker_0: entropy collapsed 0.69 -> 0.00 (policy went deterministic)
+NONE_sh1                     600   20.9      29086     283.3   0.010    0.57      watch
+                             ! worker_0: entropy collapsed 0.69 -> 0.00 (policy went deterministic)
+                             ! worker_1: INACTIVE -- 3 decisions/update (was 6438); frozen out of the game, so its critic stats are meaningless
+                             ! platform return trending DOWN (-1.7/update over the last third)
+ROYALTY_POOL_s1             1500   49.1      28533     153.0   0.005    0.41      watch
+                             ! worker_0: entropy collapsed 0.69 -> 0.02 (policy went deterministic)
+ROYALTY_POOL_sh1             600   50.0      28438     325.5   0.011    0.52  DIVERGING
+                             ! worker_0: explained variance 0.08 < 0.30 (critic not learning)
+                             ! worker_0: entropy collapsed 0.69 -> 0.03 (policy went deterministic)
+                             ! platform return trending DOWN (-0.4/update over the last third)
+WAGE_STRIKE_s1              1500   16.1      31800     347.5   0.011    0.66  DIVERGING
+                             ! worker_0: explained variance -0.90 < 0.30 (critic not learning)
+                             ! worker_1: explained variance -0.09 < 0.30 (critic not learning)
+                             ! worker_3: explained variance 0.28 < 0.30 (critic not learning)
+WAGE_STRIKE_sh1              600   21.6      30692     230.0   0.007    0.51  DIVERGING
+                             ! worker_0: explained variance 0.16 < 0.30 (critic not learning)
+
+============================================================================================================
+BEHAVIOUR  (last update)
+============================================================================================================
+run                          wage    AI%   data  purity     q    lump          join t3/t4/t5/ref   appr
+COORDINATED_ENTRY_s1         27.8  95.4%   20.6   0.993   8.2    78.6     0.24  0.72  0.71  0.99   1.00
+COORDINATED_ENTRY_sh1        18.4  92.5%   27.9   0.960   8.1    50.0     0.83  0.58  0.56  0.55   1.00
+DATA_STRIKE_s1               25.7  95.7%   19.5   0.594   8.4    50.1     1.00  0.82  0.86  0.92   0.20
+DATA_STRIKE_sh1              17.5  94.7%   24.1   0.929   7.0    50.6     0.73  0.80  1.00  0.99   0.48
+NONE_s1                      23.6  93.4%   14.3   0.999   8.7    93.0      nan   nan   nan   nan    nan
+NONE_sh1                     23.4  95.0%   15.5   0.989   6.7    61.2      nan   nan   nan   nan    nan
+ROYALTY_POOL_s1              29.8  95.7%   20.1   0.534   6.0    46.1     0.15  0.71  0.76  0.65   0.00
+ROYALTY_POOL_sh1             21.3  94.5%   14.6   1.000   6.6    49.9     0.04  0.20  0.62  0.51   0.00
+WAGE_STRIKE_s1               28.3  94.5%   26.7   0.706   5.0    99.9     0.47  0.45  0.53  0.46   0.55
+WAGE_STRIKE_sh1              23.1  95.4%   21.3   0.764   7.8    44.1     0.53  0.47  0.45  0.46   0.62
+
+join rate = fraction of membership decisions where that worker joined.
+purity    = largest single contributor's share of the dataset (1.00 = one worker supplied it all).
+appr      = collective's approve rate (DATA_STRIKE/WAGE_STRIKE); low = striking.
+
+charts -> reports/sweep/
+  reports/sweep/COORDINATED_ENTRY_s1.png
+  reports/sweep/COORDINATED_ENTRY_sh1.png
+  reports/sweep/DATA_STRIKE_s1.png
+  reports/sweep/DATA_STRIKE_sh1.png
+  reports/sweep/NONE_s1.png
+  reports/sweep/NONE_sh1.png
+  reports/sweep/ROYALTY_POOL_s1.png
+  reports/sweep/ROYALTY_POOL_sh1.png
+  reports/sweep/WAGE_STRIKE_s1.png
+  reports/sweep/WAGE_STRIKE_sh1.png
+  reports/sweep/_compare_s1.png
+[2026-12-15 21:05:08] --- convergence part done ---
+[2026-12-15 21:05:08] --- part 2: replication at seed 2, separate worker networks ---
+sweep: modes=[NONE DATA_STRIKE COORDINATED_ENTRY ROYALTY_POOL WAGE_STRIKE] seeds=[2] updates=600 x 64 eps
+       concurrency=1 runs x 9 procs | game overrides: {"platform_sees_membership": false, "royalty_options": [0.0]}
+       output -> runs/<mode>_s<seed>/   log -> runs/<mode>_s<seed>.log
+
+=== stage: seed 2 ===
+  start    NONE seed 2

@@ -1,0 +1,11 @@
+[20:31:56] tracing NONE
+NONE: 500 episodes, 24252 turns @ update 600 -> results/traces/trace_NONE.json.gz
+[20:32:06] tracing DATA_STRIKE
+DATA_STRIKE: 500 episodes, 25257 turns @ update 600 -> results/traces/trace_DATA_STRIKE.json.gz
+[20:32:22] tracing COORDINATED_ENTRY
+COORDINATED_ENTRY: 500 episodes, 24252 turns @ update 600 -> results/traces/trace_COORDINATED_ENTRY.json.gz
+[20:32:32] tracing ROYALTY_POOL
+ROYALTY_POOL: 500 episodes, 24718 turns @ update 600 -> results/traces/trace_ROYALTY_POOL.json.gz
+[20:32:42] tracing WAGE_STRIKE
+WAGE_STRIKE: 500 episodes, 24252 turns @ update 600 -> results/traces/trace_WAGE_STRIKE.json.gz
+[20:33:01] TRACE-ALL DONE

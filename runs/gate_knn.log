@@ -1,0 +1,60 @@
+learning: ['platform']
+agents:   ['platform', 'worker_0', 'worker_1', 'worker_2', 'worker_3']
+  platform     obs  27 -> in  29  PREPARE[2, 1], MARKET[9, 46, 2, 2, 2, 2]
+  worker_0     obs  28 -> in  30  ACCEPT[2], SUBMIT[2]
+  worker_1     obs  28 -> in  30  ACCEPT[2], SUBMIT[2]
+  worker_2     obs  28 -> in  30  ACCEPT[2], SUBMIT[2]
+  worker_3     obs  28 -> in  30  ACCEPT[2], SUBMIT[2]
+u   1     7.8 ep/s     4001 st/s  P:R    20151 H 3.05 ev 0.06  | ret     20151 wage  29.6 ai 0.75 D   235 turns 256.0
+u   2     7.4 ep/s     3781 st/s  P:R    26965 H 3.04 ev 0.36  | ret     26965 wage  28.8 ai 0.76 D   226 turns 256.0
+u   3     9.8 ep/s     5002 st/s  P:R    30951 H 3.03 ev 0.19  | ret     30951 wage  28.4 ai 0.76 D   230 turns 256.0
+u   4     8.0 ep/s     4117 st/s  P:R    30922 H 3.01 ev 0.67  | ret     30922 wage  28.5 ai 0.75 D   231 turns 256.0
+u   5    13.1 ep/s     6728 st/s  P:R    33474 H 3.00 ev 0.77  | ret     33474 wage  28.6 ai 0.76 D   223 turns 256.0
+u   6    13.3 ep/s     6815 st/s  P:R    36951 H 2.97 ev 0.83  | ret     36951 wage  28.2 ai 0.77 D   216 turns 256.0
+u   7     8.5 ep/s     4346 st/s  P:R    43489 H 2.93 ev 0.64  | ret     43489 wage  27.9 ai 0.79 D   196 turns 256.0
+u   8     8.9 ep/s     4577 st/s  P:R    44646 H 2.90 ev 0.68  | ret     44646 wage  27.3 ai 0.79 D   199 turns 256.0
+u   9     9.7 ep/s     4944 st/s  P:R    48429 H 2.85 ev 0.65  | ret     48429 wage  27.3 ai 0.80 D   187 turns 256.0
+u  10     7.9 ep/s     4027 st/s  P:R    51033 H 2.82 ev 0.52  | ret     51033 wage  26.2 ai 0.81 D   179 turns 256.0
+u  11     8.9 ep/s     4540 st/s  P:R    51972 H 2.79 ev 0.75  | ret     51972 wage  25.9 ai 0.81 D   180 turns 256.0
+u  12     9.1 ep/s     4649 st/s  P:R    54418 H 2.76 ev 0.55  | ret     54418 wage  25.3 ai 0.82 D   171 turns 256.0
+u  13     6.3 ep/s     3208 st/s  P:R    55005 H 2.72 ev 0.51  | ret     55005 wage  24.9 ai 0.82 D   174 turns 256.0
+u  14     9.3 ep/s     4752 st/s  P:R    57299 H 2.69 ev 0.64  | ret     57299 wage  24.5 ai 0.82 D   170 turns 256.0
+u  15     8.9 ep/s     4564 st/s  P:R    57683 H 2.64 ev 0.52  | ret     57683 wage  24.0 ai 0.82 D   175 turns 256.0
+u  16     8.2 ep/s     4199 st/s  P:R    57957 H 2.63 ev 0.81  | ret     57957 wage  23.9 ai 0.82 D   169 turns 256.0
+u  17     8.4 ep/s     4328 st/s  P:R    58286 H 2.60 ev 0.38  | ret     58286 wage  23.0 ai 0.82 D   167 turns 256.0
+u  18     8.0 ep/s     4094 st/s  P:R    60060 H 2.56 ev 0.29  | ret     60060 wage  22.5 ai 0.84 D   158 turns 256.0
+u  19     9.6 ep/s     4892 st/s  P:R    60439 H 2.56 ev 0.22  | ret     60439 wage  22.6 ai 0.85 D   147 turns 256.0
+u  20     5.4 ep/s     2752 st/s  P:R    59942 H 2.53 ev 0.42  | ret     59942 wage  22.4 ai 0.84 D   150 turns 256.0
+u  21     6.7 ep/s     3433 st/s  P:R    61218 H 2.50 ev 0.19  | ret     61218 wage  22.0 ai 0.84 D   149 turns 256.0
+u  22     6.5 ep/s     3352 st/s  P:R    62474 H 2.47 ev 0.18  | ret     62474 wage  21.2 ai 0.85 D   142 turns 256.0
+u  23     6.6 ep/s     3369 st/s  P:R    61237 H 2.45 ev 0.36  | ret     61237 wage  21.0 ai 0.85 D   139 turns 256.0
+u  24     5.2 ep/s     2684 st/s  P:R    62122 H 2.44 ev 0.43  | ret     62122 wage  21.2 ai 0.86 D   133 turns 256.0
+u  25     6.1 ep/s     3118 st/s  P:R    62346 H 2.41 ev 0.35  | ret     62346 wage  21.1 ai 0.86 D   133 turns 256.0
+u  26    13.1 ep/s     6714 st/s  P:R    62578 H 2.41 ev 0.28  | ret     62578 wage  21.2 ai 0.86 D   131 turns 256.0
+u  27     7.5 ep/s     3860 st/s  P:R    62624 H 2.37 ev 0.54  | ret     62624 wage  21.0 ai 0.87 D   124 turns 256.0
+u  28     6.8 ep/s     3504 st/s  P:R    62253 H 2.37 ev 0.41  | ret     62253 wage  20.9 ai 0.87 D   129 turns 256.0
+u  29     6.2 ep/s     3168 st/s  P:R    63197 H 2.33 ev 0.32  | ret     63197 wage  20.9 ai 0.87 D   125 turns 256.0
+u  30     6.7 ep/s     3431 st/s  P:R    63576 H 2.32 ev 0.35  | ret     63576 wage  20.3 ai 0.88 D   117 turns 256.0
+u  31     5.5 ep/s     2811 st/s  P:R    63517 H 2.30 ev 0.43  | ret     63517 wage  20.6 ai 0.88 D   116 turns 256.0
+u  32     5.6 ep/s     2859 st/s  P:R    63339 H 2.28 ev 0.23  | ret     63339 wage  20.7 ai 0.88 D   115 turns 256.0
+u  33     7.0 ep/s     3582 st/s  P:R    63734 H 2.25 ev 0.49  | ret     63734 wage  20.2 ai 0.89 D   109 turns 256.0
+u  34     8.4 ep/s     4309 st/s  P:R    64028 H 2.24 ev 0.38  | ret     64028 wage  20.4 ai 0.89 D   107 turns 256.0
+u  35     5.4 ep/s     2785 st/s  P:R    64560 H 2.20 ev 0.20  | ret     64560 wage  20.1 ai 0.89 D   103 turns 256.0
+u  36    10.1 ep/s     5165 st/s  P:R    63630 H 2.20 ev 0.34  | ret     63630 wage  20.5 ai 0.89 D   108 turns 256.0
+u  37     7.8 ep/s     4006 st/s  P:R    65208 H 2.18 ev 0.45  | ret     65208 wage  20.3 ai 0.90 D   102 turns 256.0
+u  38     8.6 ep/s     4397 st/s  P:R    64441 H 2.20 ev 0.26  | ret     64441 wage  20.8 ai 0.90 D   101 turns 256.0
+u  39     5.2 ep/s     2637 st/s  P:R    63900 H 2.18 ev 0.36  | ret     63900 wage  20.5 ai 0.89 D   103 turns 256.0
+u  40     6.1 ep/s     3140 st/s  P:R    63801 H 2.17 ev 0.43  | ret     63801 wage  20.3 ai 0.89 D   103 turns 256.0
+u  41     6.7 ep/s     3430 st/s  P:R    64358 H 2.16 ev 0.55  | ret     64358 wage  19.9 ai 0.90 D    96 turns 256.0
+u  42     9.4 ep/s     4793 st/s  P:R    63317 H 2.15 ev 0.43  | ret     63317 wage  19.4 ai 0.90 D   100 turns 256.0
+u  43     9.5 ep/s     4886 st/s  P:R    63893 H 2.10 ev 0.40  | ret     63893 wage  19.6 ai 0.90 D    96 turns 256.0
+u  44    12.3 ep/s     6302 st/s  P:R    63236 H 2.12 ev 0.60  | ret     63236 wage  19.7 ai 0.90 D   100 turns 256.0
+u  45     6.5 ep/s     3346 st/s  P:R    63888 H 2.16 ev 0.75  | ret     63888 wage  21.3 ai 0.91 D    91 turns 256.0
+u  46     8.0 ep/s     4114 st/s  P:R    64730 H 2.09 ev 0.52  | ret     64730 wage  19.9 ai 0.91 D    93 turns 256.0
+u  47    11.5 ep/s     5901 st/s  P:R    64646 H 2.08 ev 0.79  | ret     64646 wage  20.0 ai 0.91 D    91 turns 256.0
+u  48     9.6 ep/s     4892 st/s  P:R    65026 H 2.10 ev 0.61  | ret     65026 wage  19.7 ai 0.91 D    88 turns 256.0
+u  49     7.6 ep/s     3894 st/s  P:R    64470 H 2.05 ev 0.78  | ret     64470 wage  19.5 ai 0.91 D    87 turns 256.0
+u  50    13.3 ep/s     6813 st/s  P:R    64691 H 2.06 ev 0.59  | ret     64691 wage  18.9 ai 0.91 D    90 turns 256.0
+u  51     8.9 ep/s     4536 st/s  P:R    65102 H 2.07 ev 0.64  | ret     65102 wage  19.0 ai 0.91 D    88 turns 256.0
+u  52    12.0 ep/s     6158 st/s  P:R    65014 H 2.06 ev 0.45  | ret     65014 wage  18.7 ai 0.91 D    88 turns 256.0
+u  53     8.8 ep/s     4533 st/s  P:R    65479 H 2.07 ev 0.54  | ret     65479 wage  17.9 ai 0.91 D    86 turns 256.0

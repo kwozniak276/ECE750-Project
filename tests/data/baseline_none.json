@@ -1,0 +1,1187 @@
+{
+ "always_hire/0": {
+  "discounted_platform_return": 559.4627750979606,
+  "platform_return": 559.4627750979606,
+  "summary": {
+   "ai_stats": {
+    "count": 0,
+    "mean_valuation": 0.0
+   },
+   "balance_platform": 559.4627750979606,
+   "balance_worker": [
+    43.49035570376411,
+    107.97241939419645,
+    0.0,
+    0.0
+   ],
+   "dataset_size": 24,
+   "invalid_actions": {},
+   "last_training_size": 18,
+   "royalty_rates": [
+    0.04,
+    0.04,
+    0.0,
+    0.0
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 12,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    15,
+    15,
+    3,
+    3
+   ],
+   "worker_stats": [
+    {
+     "count": 15,
+     "mean_valuation": 0.47872464676469373
+    },
+    {
+     "count": 15,
+     "mean_valuation": 0.5756235405431481
+    },
+    {
+     "count": 3,
+     "mean_valuation": 0.7062182155922165
+    },
+    {
+     "count": 3,
+     "mean_valuation": 1.0
+    }
+   ]
+  },
+  "turns": 12,
+  "worker_returns": [
+   43.49035570376411,
+   107.97241939419645,
+   0.0,
+   0.0
+  ]
+ },
+ "always_hire/1": {
+  "discounted_platform_return": 662.7909435155843,
+  "platform_return": 662.7909435155843,
+  "summary": {
+   "ai_stats": {
+    "count": 0,
+    "mean_valuation": 0.0
+   },
+   "balance_platform": 662.7909435155843,
+   "balance_worker": [
+    40.49401768403017,
+    142.2969258315541,
+    0.0,
+    0.0
+   ],
+   "dataset_size": 30,
+   "invalid_actions": {},
+   "last_training_size": 24,
+   "royalty_rates": [
+    0.04,
+    0.06,
+    0.0,
+    0.0
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 15,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    18,
+    18,
+    3,
+    3
+   ],
+   "worker_stats": [
+    {
+     "count": 18,
+     "mean_valuation": 0.4661114979977552
+    },
+    {
+     "count": 18,
+     "mean_valuation": 0.6155716650131698
+    },
+    {
+     "count": 3,
+     "mean_valuation": 0.5293418320826021
+    },
+    {
+     "count": 3,
+     "mean_valuation": 0.9334603757172956
+    }
+   ]
+  },
+  "turns": 15,
+  "worker_returns": [
+   40.49401768403017,
+   142.2969258315541,
+   0.0,
+   0.0
+  ]
+ },
+ "always_hire/2": {
+  "discounted_platform_return": 1008.9405355365091,
+  "platform_return": 1008.9405355365091,
+  "summary": {
+   "ai_stats": {
+    "count": 0,
+    "mean_valuation": 0.0
+   },
+   "balance_platform": 1008.9405355365091,
+   "balance_worker": [
+    124.71173517153487,
+    300.2288003649744,
+    0.0,
+    0.0
+   ],
+   "dataset_size": 46,
+   "invalid_actions": {},
+   "last_training_size": 42,
+   "royalty_rates": [
+    0.06,
+    0.08,
+    0.0,
+    0.0
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 23,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    26,
+    26,
+    3,
+    3
+   ],
+   "worker_stats": [
+    {
+     "count": 26,
+     "mean_valuation": 0.5052960651461612
+    },
+    {
+     "count": 26,
+     "mean_valuation": 0.648278802851759
+    },
+    {
+     "count": 3,
+     "mean_valuation": 0.9059313940527193
+    },
+    {
+     "count": 3,
+     "mean_valuation": 0.8017226873596992
+    }
+   ]
+  },
+  "turns": 23,
+  "worker_returns": [
+   124.71173517153487,
+   300.2288003649744,
+   0.0,
+   0.0
+  ]
+ },
+ "always_hire/3": {
+  "discounted_platform_return": 546.5561623433575,
+  "platform_return": 546.5561623433575,
+  "summary": {
+   "ai_stats": {
+    "count": 0,
+    "mean_valuation": 0.0
+   },
+   "balance_platform": 546.5561623433575,
+   "balance_worker": [
+    51.77822883588528,
+    126.7779335074724,
+    0.0,
+    0.0
+   ],
+   "dataset_size": 22,
+   "invalid_actions": {},
+   "last_training_size": 18,
+   "royalty_rates": [
+    0.02,
+    0.04,
+    0.0,
+    0.0
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 11,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    14,
+    14,
+    3,
+    3
+   ],
+   "worker_stats": [
+    {
+     "count": 14,
+     "mean_valuation": 0.5155410698528081
+    },
+    {
+     "count": 14,
+     "mean_valuation": 0.634865290541662
+    },
+    {
+     "count": 3,
+     "mean_valuation": 0.8239533372445074
+    },
+    {
+     "count": 3,
+     "mean_valuation": 0.9203675310384298
+    }
+   ]
+  },
+  "turns": 11,
+  "worker_returns": [
+   51.77822883588528,
+   126.7779335074724,
+   0.0,
+   0.0
+  ]
+ },
+ "always_hire/4": {
+  "discounted_platform_return": 21.88182985161128,
+  "platform_return": 21.88182985161128,
+  "summary": {
+   "ai_stats": {
+    "count": 3,
+    "mean_valuation": 0.04006018236540561
+   },
+   "balance_platform": 21.88182985161128,
+   "balance_worker": [
+    0.0,
+    -14.136224858010406,
+    0.0,
+    0.0
+   ],
+   "dataset_size": 3,
+   "invalid_actions": {},
+   "last_training_size": 0,
+   "royalty_rates": [
+    0.0,
+    0.02,
+    0.0,
+    0.0
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 3,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    3,
+    6,
+    3,
+    3
+   ],
+   "worker_stats": [
+    {
+     "count": 3,
+     "mean_valuation": 0.39093019685409885
+    },
+    {
+     "count": 6,
+     "mean_valuation": 0.5577254422991572
+    },
+    {
+     "count": 3,
+     "mean_valuation": 0.8450530536380727
+    },
+    {
+     "count": 3,
+     "mean_valuation": 0.9635329572484419
+    }
+   ]
+  },
+  "turns": 3,
+  "worker_returns": [
+   0.0,
+   -14.136224858010406,
+   0.0,
+   0.0
+  ]
+ },
+ "greedy/0": {
+  "discounted_platform_return": 5429.423024075422,
+  "platform_return": 5429.423024075422,
+  "summary": {
+   "ai_stats": {
+    "count": 64,
+    "mean_valuation": 0.7758368437575771
+   },
+   "balance_platform": 5429.423024075422,
+   "balance_worker": [
+    0.0,
+    294.37757341583495,
+    806.5621001395995
+   ],
+   "dataset_size": 18,
+   "invalid_actions": {},
+   "last_training_size": 16,
+   "royalty_rates": [
+    0.0,
+    0.05,
+    0.15000000000000002
+   ],
+   "terminated": false,
+   "truncated": true,
+   "turns": 41,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    3,
+    9,
+    15
+   ],
+   "worker_stats": [
+    {
+     "count": 3,
+     "mean_valuation": 0.042412152531194125
+    },
+    {
+     "count": 9,
+     "mean_valuation": 0.47649180632565713
+    },
+    {
+     "count": 15,
+     "mean_valuation": 0.7594631013022222
+    }
+   ]
+  },
+  "turns": 41,
+  "worker_returns": [
+   0.0,
+   294.37757341583495,
+   806.5621001395995
+  ]
+ },
+ "greedy/1": {
+  "discounted_platform_return": 3192.933197676755,
+  "platform_return": 3192.933197676755,
+  "summary": {
+   "ai_stats": {
+    "count": 54,
+    "mean_valuation": 0.6664880775006208
+   },
+   "balance_platform": 3192.933197676755,
+   "balance_worker": [
+    0.0,
+    10.400945992098574,
+    471.0660536615714
+   ],
+   "dataset_size": 14,
+   "invalid_actions": {},
+   "last_training_size": 11,
+   "royalty_rates": [
+    0.0,
+    0.0,
+    0.15000000000000002
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 28,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    3,
+    6,
+    14
+   ],
+   "worker_stats": [
+    {
+     "count": 3,
+     "mean_valuation": 0.16743876628947574
+    },
+    {
+     "count": 6,
+     "mean_valuation": 0.44659322439701865
+    },
+    {
+     "count": 14,
+     "mean_valuation": 0.7120780600875914
+    }
+   ]
+  },
+  "turns": 28,
+  "worker_returns": [
+   0.0,
+   10.400945992098574,
+   471.0660536615714
+  ]
+ },
+ "greedy/2": {
+  "discounted_platform_return": 4360.795134399087,
+  "platform_return": 4360.795134399087,
+  "summary": {
+   "ai_stats": {
+    "count": 25,
+    "mean_valuation": 0.8848675458757399
+   },
+   "balance_platform": 4360.795134399087,
+   "balance_worker": [
+    0.0,
+    0.0,
+    1471.0372638891897
+   ],
+   "dataset_size": 27,
+   "invalid_actions": {},
+   "last_training_size": 25,
+   "royalty_rates": [
+    0.0,
+    0.0,
+    0.44999999999999996
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 35,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    3,
+    3,
+    30
+   ],
+   "worker_stats": [
+    {
+     "count": 3,
+     "mean_valuation": 0.13978589833468993
+    },
+    {
+     "count": 3,
+     "mean_valuation": 0.3573848191148451
+    },
+    {
+     "count": 30,
+     "mean_valuation": 0.8690776707677447
+    }
+   ]
+  },
+  "turns": 35,
+  "worker_returns": [
+   0.0,
+   0.0,
+   1471.0372638891897
+  ]
+ },
+ "greedy/3": {
+  "discounted_platform_return": 2950.6851938572718,
+  "platform_return": 2950.6851938572718,
+  "summary": {
+   "ai_stats": {
+    "count": 7,
+    "mean_valuation": 0.837194505745125
+   },
+   "balance_platform": 2950.6851938572718,
+   "balance_worker": [
+    0.0,
+    45.74698807257455,
+    503.5965847018435
+   ],
+   "dataset_size": 28,
+   "invalid_actions": {},
+   "last_training_size": 26,
+   "royalty_rates": [
+    0.0,
+    0.05,
+    0.3
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 25,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    3,
+    10,
+    24
+   ],
+   "worker_stats": [
+    {
+     "count": 3,
+     "mean_valuation": 0.20008903022847546
+    },
+    {
+     "count": 10,
+     "mean_valuation": 0.3747083883753521
+    },
+    {
+     "count": 24,
+     "mean_valuation": 0.8012008710020513
+    }
+   ]
+  },
+  "turns": 25,
+  "worker_returns": [
+   0.0,
+   45.74698807257455,
+   503.5965847018435
+  ]
+ },
+ "greedy/4": {
+  "discounted_platform_return": 5779.787396252991,
+  "platform_return": 5779.787396252991,
+  "summary": {
+   "ai_stats": {
+    "count": 84,
+    "mean_valuation": 0.7735220715401858
+   },
+   "balance_platform": 5779.787396252991,
+   "balance_worker": [
+    0.0,
+    333.89167394657,
+    996.419602183283
+   ],
+   "dataset_size": 19,
+   "invalid_actions": {},
+   "last_training_size": 16,
+   "royalty_rates": [
+    0.0,
+    0.05,
+    0.15000000000000002
+   ],
+   "terminated": false,
+   "truncated": true,
+   "turns": 41,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    3,
+    9,
+    16
+   ],
+   "worker_stats": [
+    {
+     "count": 3,
+     "mean_valuation": 0.12180856164503764
+    },
+    {
+     "count": 9,
+     "mean_valuation": 0.49722407211305014
+    },
+    {
+     "count": 16,
+     "mean_valuation": 0.8634362098931173
+    }
+   ]
+  },
+  "turns": 41,
+  "worker_returns": [
+   0.0,
+   333.89167394657,
+   996.419602183283
+  ]
+ },
+ "never_train/0": {
+  "discounted_platform_return": 1307.714285440004,
+  "platform_return": 1307.714285440004,
+  "summary": {
+   "ai_stats": {
+    "count": 89,
+    "mean_valuation": 0.048023295870101894
+   },
+   "balance_platform": 1307.714285440004,
+   "balance_worker": [
+    0.8333333333333357,
+    25.00000000000007
+   ],
+   "dataset_size": 0,
+   "invalid_actions": {},
+   "last_training_size": 0,
+   "royalty_rates": [
+    0.0,
+    0.0
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 30,
+   "worker_filter_rate": [
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    4,
+    33
+   ],
+   "worker_stats": [
+    {
+     "count": 4,
+     "mean_valuation": 0.11526564684878071
+    },
+    {
+     "count": 33,
+     "mean_valuation": 0.853077924687704
+    }
+   ]
+  },
+  "turns": 30,
+  "worker_returns": [
+   0.8333333333333357,
+   25.00000000000007
+  ]
+ },
+ "never_train/1": {
+  "discounted_platform_return": 201.07132195061325,
+  "platform_return": 201.07132195061325,
+  "summary": {
+   "ai_stats": {
+    "count": 14,
+    "mean_valuation": 0.05982139894206704
+   },
+   "balance_platform": 201.07132195061325,
+   "balance_worker": [
+    0.8333333333333357,
+    4.1666666666666785
+   ],
+   "dataset_size": 0,
+   "invalid_actions": {},
+   "last_training_size": 0,
+   "royalty_rates": [
+    0.0,
+    0.0
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 5,
+   "worker_filter_rate": [
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    4,
+    8
+   ],
+   "worker_stats": [
+    {
+     "count": 4,
+     "mean_valuation": 0.14097396337931262
+    },
+    {
+     "count": 8,
+     "mean_valuation": 0.8597777302221054
+    }
+   ]
+  },
+  "turns": 5,
+  "worker_returns": [
+   0.8333333333333357,
+   4.1666666666666785
+  ]
+ },
+ "never_train/2": {
+  "discounted_platform_return": 2008.11692954851,
+  "platform_return": 2008.11692954851,
+  "summary": {
+   "ai_stats": {
+    "count": 119,
+    "mean_valuation": 0.06042813968856026
+   },
+   "balance_platform": 2008.11692954851,
+   "balance_worker": [
+    0.8333333333333357,
+    33.33333333333343
+   ],
+   "dataset_size": 0,
+   "invalid_actions": {},
+   "last_training_size": 0,
+   "royalty_rates": [
+    0.0,
+    0.0
+   ],
+   "terminated": false,
+   "truncated": true,
+   "turns": 41,
+   "worker_filter_rate": [
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    4,
+    43
+   ],
+   "worker_stats": [
+    {
+     "count": 4,
+     "mean_valuation": 0.12277385895516439
+    },
+    {
+     "count": 43,
+     "mean_valuation": 0.894611763484517
+    }
+   ]
+  },
+  "turns": 41,
+  "worker_returns": [
+   0.8333333333333357,
+   33.33333333333343
+  ]
+ },
+ "never_train/3": {
+  "discounted_platform_return": 1198.307661351247,
+  "platform_return": 1198.307661351247,
+  "summary": {
+   "ai_stats": {
+    "count": 52,
+    "mean_valuation": 0.03460061975676816
+   },
+   "balance_platform": 1198.307661351247,
+   "balance_worker": [
+    21.66666666666673,
+    21.66666666666673
+   ],
+   "dataset_size": 0,
+   "invalid_actions": {},
+   "last_training_size": 0,
+   "royalty_rates": [
+    0.0,
+    0.0
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 26,
+   "worker_filter_rate": [
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    29,
+    29
+   ],
+   "worker_stats": [
+    {
+     "count": 29,
+     "mean_valuation": 0.19553237171359852
+    },
+    {
+     "count": 29,
+     "mean_valuation": 0.8711593200664811
+    }
+   ]
+  },
+  "turns": 26,
+  "worker_returns": [
+   21.66666666666673,
+   21.66666666666673
+  ]
+ },
+ "never_train/4": {
+  "discounted_platform_return": 1488.4112602912323,
+  "platform_return": 1488.4112602912323,
+  "summary": {
+   "ai_stats": {
+    "count": 104,
+    "mean_valuation": 0.05053455008673044
+   },
+   "balance_platform": 1488.4112602912323,
+   "balance_worker": [
+    0.8333333333333357,
+    170.83333333333334
+   ],
+   "dataset_size": 0,
+   "invalid_actions": {},
+   "last_training_size": 0,
+   "royalty_rates": [
+    0.0,
+    0.0
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 35,
+   "worker_filter_rate": [
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    4,
+    38
+   ],
+   "worker_stats": [
+    {
+     "count": 4,
+     "mean_valuation": 0.14393021251974378
+    },
+    {
+     "count": 38,
+     "mean_valuation": 0.8606867694699535
+    }
+   ]
+  },
+  "turns": 35,
+  "worker_returns": [
+   0.8333333333333357,
+   170.83333333333334
+  ]
+ },
+ "rich_royalties/0": {
+  "discounted_platform_return": 1129.085049575883,
+  "platform_return": 1129.085049575883,
+  "summary": {
+   "ai_stats": {
+    "count": 23,
+    "mean_valuation": 0.7775472082644221
+   },
+   "balance_platform": 1129.085049575883,
+   "balance_worker": [
+    0.0,
+    0.0,
+    723.8217578552835,
+    1663.7725931199448
+   ],
+   "dataset_size": 20,
+   "invalid_actions": {},
+   "last_training_size": 17,
+   "royalty_rates": [
+    0.0,
+    0.0,
+    0.30000000000000004,
+    0.7
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 18,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    3,
+    3,
+    8,
+    18
+   ],
+   "worker_stats": [
+    {
+     "count": 3,
+     "mean_valuation": 0.042412152531194125
+    },
+    {
+     "count": 3,
+     "mean_valuation": 0.2842820197723082
+    },
+    {
+     "count": 8,
+     "mean_valuation": 0.6646892755877865
+    },
+    {
+     "count": 18,
+     "mean_valuation": 0.8586315597836407
+    }
+   ]
+  },
+  "turns": 18,
+  "worker_returns": [
+   0.0,
+   0.0,
+   723.8217578552835,
+   1663.7725931199448
+  ]
+ },
+ "rich_royalties/1": {
+  "discounted_platform_return": 1179.2710429513083,
+  "platform_return": 1179.2710429513083,
+  "summary": {
+   "ai_stats": {
+    "count": 101,
+    "mean_valuation": 0.8259187893746144
+   },
+   "balance_platform": 1179.2710429513083,
+   "balance_worker": [
+    0.0,
+    -8.633905020634106,
+    1771.9832902550097,
+    6959.666308561251
+   ],
+   "dataset_size": 23,
+   "invalid_actions": {},
+   "last_training_size": 22,
+   "royalty_rates": [
+    0.0,
+    0.0,
+    0.2,
+    0.7999999999999999
+   ],
+   "terminated": false,
+   "truncated": true,
+   "turns": 41,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    3,
+    5,
+    8,
+    19
+   ],
+   "worker_stats": [
+    {
+     "count": 3,
+     "mean_valuation": 0.18381749955535776
+    },
+    {
+     "count": 5,
+     "mean_valuation": 0.4798389338797206
+    },
+    {
+     "count": 8,
+     "mean_valuation": 0.7367108779060696
+    },
+    {
+     "count": 19,
+     "mean_valuation": 0.8804620288790476
+    }
+   ]
+  },
+  "turns": 41,
+  "worker_returns": [
+   0.0,
+   -8.633905020634106,
+   1771.9832902550097,
+   6959.666308561251
+  ]
+ },
+ "rich_royalties/2": {
+  "discounted_platform_return": 1085.667134728536,
+  "platform_return": 1085.667134728536,
+  "summary": {
+   "ai_stats": {
+    "count": 18,
+    "mean_valuation": 0.7492493643869295
+   },
+   "balance_platform": 1085.667134728536,
+   "balance_worker": [
+    0.0,
+    0.0,
+    220.64960277164914,
+    1692.2086625462432
+   ],
+   "dataset_size": 21,
+   "invalid_actions": {},
+   "last_training_size": 17,
+   "royalty_rates": [
+    0.0,
+    0.0,
+    0.1,
+    0.8999999999999999
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 16,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    3,
+    3,
+    9,
+    18
+   ],
+   "worker_stats": [
+    {
+     "count": 3,
+     "mean_valuation": 0.09814532004888393
+    },
+    {
+     "count": 3,
+     "mean_valuation": 0.3211418955028423
+    },
+    {
+     "count": 9,
+     "mean_valuation": 0.6916060243966641
+    },
+    {
+     "count": 18,
+     "mean_valuation": 0.89391973572864
+    }
+   ]
+  },
+  "turns": 16,
+  "worker_returns": [
+   0.0,
+   0.0,
+   220.64960277164914,
+   1692.2086625462432
+  ]
+ },
+ "rich_royalties/3": {
+  "discounted_platform_return": 1334.9440075467783,
+  "platform_return": 1334.9440075467783,
+  "summary": {
+   "ai_stats": {
+    "count": 91,
+    "mean_valuation": 0.8340238375220389
+   },
+   "balance_platform": 1334.9440075467783,
+   "balance_worker": [
+    0.0,
+    0.0,
+    1641.3369238402856,
+    6580.240443140845
+   ],
+   "dataset_size": 24,
+   "invalid_actions": {},
+   "last_training_size": 21,
+   "royalty_rates": [
+    0.0,
+    0.0,
+    0.2,
+    0.7999999999999999
+   ],
+   "terminated": false,
+   "truncated": true,
+   "turns": 41,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    3,
+    3,
+    9,
+    21
+   ],
+   "worker_stats": [
+    {
+     "count": 3,
+     "mean_valuation": 0.29211734529924355
+    },
+    {
+     "count": 3,
+     "mean_valuation": 0.3486765771245278
+    },
+    {
+     "count": 9,
+     "mean_valuation": 0.7234138996627376
+    },
+    {
+     "count": 21,
+     "mean_valuation": 0.8773754093126299
+    }
+   ]
+  },
+  "turns": 41,
+  "worker_returns": [
+   0.0,
+   0.0,
+   1641.3369238402856,
+   6580.240443140845
+  ]
+ },
+ "rich_royalties/4": {
+  "discounted_platform_return": 968.6105096771921,
+  "platform_return": 968.6105096771921,
+  "summary": {
+   "ai_stats": {
+    "count": 6,
+    "mean_valuation": 0.8738726549965234
+   },
+   "balance_platform": 968.6105096771921,
+   "balance_worker": [
+    0.0,
+    0.0,
+    489.43652629928783,
+    1962.0804754353
+   ],
+   "dataset_size": 21,
+   "invalid_actions": {},
+   "last_training_size": 21,
+   "royalty_rates": [
+    0.0,
+    0.0,
+    0.2,
+    0.7999999999999999
+   ],
+   "terminated": true,
+   "truncated": false,
+   "turns": 19,
+   "worker_filter_rate": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "worker_recording_count": [
+    3,
+    3,
+    6,
+    21
+   ],
+   "worker_stats": [
+    {
+     "count": 3,
+     "mean_valuation": 0.12180856164503764
+    },
+    {
+     "count": 3,
+     "mean_valuation": 0.3169047961768655
+    },
+    {
+     "count": 6,
+     "mean_valuation": 0.4906373020912105
+    },
+    {
+     "count": 21,
+     "mean_valuation": 0.8695332659368575
+    }
+   ]
+  },
+  "turns": 19,
+  "worker_returns": [
+   0.0,
+   0.0,
+   489.43652629928783,
+   1962.0804754353
+  ]
+ }
+}

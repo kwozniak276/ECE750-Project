@@ -25,3 +25,47 @@ videos/
 
 # Scratch
 sandbox/
+
+# ---------------------------------------------------------------------------
+# Experiment outputs, added 2026-12-15.
+#
+# Without these, `git add -A` stages ~220 MB. The rules below cut that to
+# ~60 MB while keeping everything a result actually depends on.
+# ---------------------------------------------------------------------------
+
+# Per-update training metrics: 70 MB under runs/ and ~64 MB more under
+# reports/archive/. The two series anyone plots (worker and platform return
+# per update) are exported to results/<sweep>/training_curve.csv, which is
+# small and travels with the charts. The rest is PPO diagnostics -- useful
+# while a run is live, not worth versioning.
+metrics.jsonl
+
+# Mid-training checkpoints. Written continuously by a running job, so
+# staging one risks a torn file, and it is superseded by ckpt_final.pt the
+# moment the run ends.
+#
+# ckpt_final.pt is deliberately NOT ignored: 5.4 MB in total, and it is the
+# only way to re-evaluate or re-trace a scenario without retraining it for
+# half an hour. The converged 1500-update checkpoints exist ONLY in runs/ --
+# reports/archive/ holds the 600-update ones -- so ignoring runs/ wholesale
+# would lose them.
+ckpt_latest.pt
+
+# Scratch and tuning runs: superseded, not part of any reported result.
+runs/gate/
+runs/gate_knn/
+runs/plat_h256/
+runs/plat_lr/
+runs/platform/
+runs/platform_ep/
+runs/resume_test/
+
+# Placeholder dirs left by a stopped sweep. They carry a DONE marker with no
+# checkpoint, which makes a resumed sweep skip the scenario silently.
+runs/*/PLACEHOLDER.txt
+
+# Calibration demonstration pool (~27 MB of .npz). Input to
+# scripts/calibrate_knn.py; the fitted surrogate it produces
+# (reports/curve_knn.csv, reports/surrogate_knn.json) IS tracked, and that is
+# what every experiment actually reads.
+data/demos_pool/
